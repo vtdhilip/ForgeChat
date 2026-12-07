@@ -77,12 +77,13 @@ if [ "$(docker inspect -f '{{.State.Health.Status}}' synapticchat-staging-db 2>/
 fi
 
 echo "==> Applying pending SQL migrations to synapticchat-staging-db..."
-docker exec -i synapticchat-staging-db psql -U staging -d synapticchat_staging -v ON_ERROR_STOP=1 -c \
+docker exec synapticchat-staging-db psql -U staging -d synapticchat_staging -v ON_ERROR_STOP=1 -c \
   "CREATE SCHEMA IF NOT EXISTS coexistence; CREATE TABLE IF NOT EXISTS coexistence.schema_migrations (filename VARCHAR(255) PRIMARY KEY, applied_at TIMESTAMPTZ DEFAULT NOW());"
 
+MIGRATIONS_APPLIED=0
 for f in $(ls db/migrations/*.sql 2>/dev/null | sort); do
   fname="$(basename "$f")"
-  applied="$(docker exec -i synapticchat-staging-db psql -U staging -d synapticchat_staging -t -A -c \
+  applied="$(docker exec synapticchat-staging-db psql -U staging -d synapticchat_staging -t -A -c \
     "SELECT 1 FROM coexistence.schema_migrations WHERE filename = '$fname';" 2>/dev/null || echo "0")"
   if [ "$applied" != "1" ]; then
     echo "  Applying migration: $fname..."
@@ -91,10 +92,15 @@ for f in $(ls db/migrations/*.sql 2>/dev/null | sort); do
       cat "$f"
       echo "INSERT INTO coexistence.schema_migrations (filename) VALUES ('$fname') ON CONFLICT DO NOTHING;"
     } | docker exec -i synapticchat-staging-db psql -v ON_ERROR_STOP=1 -U staging -d synapticchat_staging
+    MIGRATIONS_APPLIED=$((MIGRATIONS_APPLIED + 1))
   fi
 done
 
-# Restart backend briefly if migrations ran after initial boot so lifespan hooks see full schema
+if [ "$MIGRATIONS_APPLIED" -gt 0 ]; then
+  echo "==> Applied ${MIGRATIONS_APPLIED} migration(s); restarting staging-backend so lifespan hooks see full schema..."
+  "${COMPOSE[@]}" restart staging-backend
+fi
+
 "${COMPOSE[@]}" ps
 
 STAGING_PORT="$(grep -E '^STAGING_HTTP_PORT=' .env.staging | cut -d= -f2- | tr -d '[:space:]' || true)"
