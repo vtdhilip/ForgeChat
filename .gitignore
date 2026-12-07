@@ -13,9 +13,11 @@ build/
 .env
 .env.local
 .env.production
+.env.staging
 .env.*.local
 **/.env
 !.env.example
+!.env.staging.example
 !**/.env.example
 litellm_config.yaml
 # First-run generated admin credential (written by the backend on first boot)

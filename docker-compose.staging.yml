@@ -1,0 +1,119 @@
+# Synaptic Chat — Isolated Staging Stack (Python FastAPI + React SPA)
+#
+# Runs completely separate from production (`forgechat`):
+#   - Own Compose project (`synapticchat-staging`)
+#   - Own internal bridge network (`staging`), no network path to prod DB/Redis
+#   - Own volumes (`staging_pg`, `staging_redis`, `staging_secrets`, `staging_media`, `staging_uploads`)
+#   - Frontend bound to loopback only (`127.0.0.1:${STAGING_HTTP_PORT:-8081}:80`)
+#     for reverse-proxying by host Caddy (no public ports on DB/Redis/API)
+#
+# Quick deploy (on VPS inside /root/apps/SynapticChat-staging):
+#   ./scripts/deploy_staging.sh --local
+
+name: synapticchat-staging
+
+services:
+  staging-db:
+    container_name: synapticchat-staging-db
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: synapticchat_staging
+      POSTGRES_USER: staging
+      POSTGRES_PASSWORD: ${STAGING_DB_PASSWORD:?Set STAGING_DB_PASSWORD in .env.staging}
+    volumes:
+      - staging_pg:/var/lib/postgresql/data
+    networks:
+      - staging
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U staging -d synapticchat_staging"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  staging-redis:
+    container_name: synapticchat-staging-redis
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "48mb", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - staging_redis:/data
+    networks:
+      - staging
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+
+  staging-backend:
+    container_name: synapticchat-staging-backend
+    build:
+      context: ./backend-python
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - ${STAGING_ENV_FILE:-.env.staging}
+    environment:
+      PORT: "3011"
+      SYNAPTICCHAT_DATA_DIR: /app/data
+      FORGECHAT_DATA_DIR: /app/data
+      MEDIA_DIR: /app/media
+      UPLOADS_DIR: /app/uploads
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "3011"]
+    expose:
+      - "3011"
+    volumes:
+      - staging_secrets:/app/data
+      - staging_media:/app/media
+      - staging_uploads:/app/uploads
+    networks:
+      - staging
+    depends_on:
+      staging-db:
+        condition: service_healthy
+      staging-redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 320M
+
+  staging-frontend:
+    container_name: synapticchat-staging-frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        BACKEND_HOST: staging-backend
+        BACKEND_PORT: "3011"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${STAGING_HTTP_PORT:-8081}:80"
+    networks:
+      - staging
+    depends_on:
+      - staging-backend
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+
+volumes:
+  staging_pg:
+  staging_redis:
+  staging_secrets:
+  staging_media:
+  staging_uploads:
+
+networks:
+  staging:
+    driver: bridge
