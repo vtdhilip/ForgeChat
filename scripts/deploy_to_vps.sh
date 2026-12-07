@@ -88,7 +88,16 @@ else
   COMPOSE_ARGS+=(-f docker-compose.yml)
 fi
 
-docker compose "${COMPOSE_ARGS[@]}" up -d --build
+if docker compose version >/dev/null 2>&1; then
+  DC=(docker compose)
+elif command -v docker-compose >/dev/null 2>&1; then
+  DC=(docker-compose)
+else
+  echo "ERROR: Neither 'docker compose' nor 'docker-compose' found."
+  exit 1
+fi
+
+"${DC[@]}" "${COMPOSE_ARGS[@]}" up -d --build
 
 echo "==> Waiting for services to become healthy (10s)..."
 sleep 10
@@ -114,7 +123,7 @@ else
 fi
 
 echo "==> Production container status:"
-docker compose "${COMPOSE_ARGS[@]}" ps
+"${DC[@]}" "${COMPOSE_ARGS[@]}" ps
 
 echo "==> Production deployment completed successfully!"
 EOF

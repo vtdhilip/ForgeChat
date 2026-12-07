@@ -50,7 +50,16 @@ git stash 2>/dev/null || true
 git checkout "$BRANCH" 2>/dev/null || git checkout -b "$BRANCH" "origin/$BRANCH"
 git pull origin "$BRANCH"
 
-COMPOSE=(docker compose -p synapticchat-staging -f docker-compose.staging.yml --env-file .env.staging)
+if docker compose version >/dev/null 2>&1; then
+  DC=(docker compose)
+elif command -v docker-compose >/dev/null 2>&1; then
+  DC=(docker-compose)
+else
+  echo "ERROR: Neither 'docker compose' nor 'docker-compose' found."
+  exit 1
+fi
+
+COMPOSE=("${DC[@]}" -p synapticchat-staging -f docker-compose.staging.yml --env-file .env.staging)
 
 echo "==> Building and starting staging containers..."
 "${COMPOSE[@]}" up -d --build --remove-orphans
