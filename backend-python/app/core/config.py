@@ -27,9 +27,10 @@ class Settings(BaseSettings):
     SEND_QUEUE_RECLAIM_IDLE_MS: int = int(os.getenv("SEND_QUEUE_RECLAIM_IDLE_MS", "60000"))
     SEND_RATE_MAX: int = int(os.getenv("SEND_RATE_MAX", "60"))
 
-    # SSE Events Pub/Sub (Redis)
+    # SSE Events Stream (Redis Streams)
     EVENTS_REDIS_ENABLED: bool = os.getenv("EVENTS_REDIS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
-    EVENTS_CHANNEL: str = os.getenv("EVENTS_CHANNEL", "synapticchat:events")
+    EVENTS_STREAM: str = os.getenv("EVENTS_STREAM", os.getenv("EVENTS_CHANNEL", "synapticchat:events"))
+    EVENTS_STREAM_MAXLEN: int = int(os.getenv("EVENTS_STREAM_MAXLEN", "10000"))
 
     # Object Storage (S3 / Cloudflare R2 / MinIO)
     OBJECT_STORAGE_ENABLED: bool = os.getenv("OBJECT_STORAGE_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")

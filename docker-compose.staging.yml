@@ -1,11 +1,12 @@
-# Synaptic Chat — Isolated Staging Stack (Exercises 1, 2 & 3)
+# Synaptic Chat — Isolated Staging Stack (Exercises 1, 2 & 3 + Production Hardening)
 #
-# Demonstrates full horizontal-scaling readiness completely isolated from production (`forgechat`):
-#   - Exercise 1: Durable Redis Streams outbound queue + `staging-worker`
-#   - Exercise 2: S3-compatible Object Storage (`staging-minio`), zero local media/uploads state
-#   - Exercise 3: Stateless `API x2` (`staging-backend-1` + `staging-backend-2`) + Redis Pub/Sub SSE
-#
-# Frontend bound to loopback only (`127.0.0.1:${STAGING_HTTP_PORT:-8081}:80`) for host Caddy.
+# Completely isolated from production (`forgechat`):
+#   - One-shot `staging-migrate` gated by Postgres advisory lock before app boot
+#   - Stateless `API x2` (`staging-backend-1` + `staging-backend-2`)
+#   - Redis Streams for outbound send queue (`staging-worker`) AND SSE replay (`Last-Event-ID`)
+#   - Singleton `staging-scheduler` guarded by Redis `SET NX EX` locks
+#   - S3-compatible Object Storage (`staging-s3` RustFS), zero local media/uploads state
+#   - CPU + memory caps on every container; frontend bound strictly to `127.0.0.1:8081:80`
 
 name: synapticchat-staging
 
@@ -25,8 +26,8 @@ x-backend-base: &backend_base
   networks:
     - staging
   depends_on:
-    staging-db:
-      condition: service_healthy
+    staging-migrate:
+      condition: service_completed_successfully
     staging-redis:
       condition: service_healthy
     staging-s3:
@@ -53,6 +54,7 @@ services:
     deploy:
       resources:
         limits:
+          cpus: "0.50"
           memory: 224M
 
   staging-redis:
@@ -72,6 +74,7 @@ services:
     deploy:
       resources:
         limits:
+          cpus: "0.25"
           memory: 64M
 
   staging-s3:
@@ -96,7 +99,35 @@ services:
     deploy:
       resources:
         limits:
+          cpus: "0.50"
           memory: 256M
+
+  staging-migrate:
+    container_name: synapticchat-staging-migrate
+    build:
+      context: ./backend-python
+      dockerfile: Dockerfile
+    restart: "no"
+    env_file:
+      - ${STAGING_ENV_FILE:-.env.staging}
+    environment:
+      MIGRATIONS_DIR: /app/db/migrations
+      SYNAPTICCHAT_DATA_DIR: /app/data
+      FORGECHAT_DATA_DIR: /app/data
+    command: ["python", "-m", "app.migrate"]
+    volumes:
+      - ./db/migrations:/app/db/migrations:ro
+      - staging_secrets:/app/data
+    networks:
+      - staging
+    depends_on:
+      staging-db:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 128M
 
   staging-backend-1:
     <<: *backend_base
@@ -108,6 +139,7 @@ services:
     deploy:
       resources:
         limits:
+          cpus: "0.50"
           memory: 224M
 
   staging-backend-2:
@@ -120,6 +152,7 @@ services:
     deploy:
       resources:
         limits:
+          cpus: "0.50"
           memory: 224M
 
   staging-worker:
@@ -130,7 +163,19 @@ services:
     deploy:
       resources:
         limits:
+          cpus: "0.50"
           memory: 224M
+
+  staging-scheduler:
+    <<: *backend_base
+    container_name: synapticchat-staging-scheduler
+    hostname: scheduler
+    command: ["python", "-m", "app.scheduler"]
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
 
   staging-frontend:
     container_name: synapticchat-staging-frontend
@@ -150,6 +195,7 @@ services:
     deploy:
       resources:
         limits:
+          cpus: "0.25"
           memory: 64M
 
 volumes:

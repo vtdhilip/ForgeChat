@@ -61,44 +61,19 @@ fi
 
 COMPOSE=("${DC[@]}" -p synapticchat-staging -f docker-compose.staging.yml --env-file .env.staging)
 
-echo "==> Building and starting staging containers..."
-"${COMPOSE[@]}" up -d --build --remove-orphans
-
-echo "==> Waiting for staging-db to become healthy..."
-for _ in $(seq 1 20); do
-  status="$(docker inspect -f '{{.State.Health.Status}}' synapticchat-staging-db 2>/dev/null || true)"
-  [ "$status" = "healthy" ] && break
-  sleep 2
-done
-
-if [ "$(docker inspect -f '{{.State.Health.Status}}' synapticchat-staging-db 2>/dev/null || true)" != "healthy" ]; then
-  echo "ERROR: synapticchat-staging-db is not healthy"
-  exit 1
+DISK_PCT="$(df -P / | awk 'NR==2 {gsub("%","",$5); print $5}')"
+if [ -n "$DISK_PCT" ] && [ "$DISK_PCT" -ge 80 ]; then
+  echo "WARNING: Root filesystem disk usage is at ${DISK_PCT}% (>= 80% threshold). Consider pruning unused images/logs (never --volumes)."
 fi
 
-echo "==> Applying pending SQL migrations to synapticchat-staging-db..."
-docker exec synapticchat-staging-db psql -U staging -d synapticchat_staging -v ON_ERROR_STOP=1 -c \
-  "CREATE SCHEMA IF NOT EXISTS coexistence; CREATE TABLE IF NOT EXISTS coexistence.schema_migrations (filename VARCHAR(255) PRIMARY KEY, applied_at TIMESTAMPTZ DEFAULT NOW());"
+echo "==> Building and starting staging containers (includes one-shot advisory-locked staging-migrate)..."
+"${COMPOSE[@]}" up -d --build --remove-orphans
 
-MIGRATIONS_APPLIED=0
-for f in $(ls db/migrations/*.sql 2>/dev/null | sort); do
-  fname="$(basename "$f")"
-  applied="$(docker exec synapticchat-staging-db psql -U staging -d synapticchat_staging -t -A -c \
-    "SELECT 1 FROM coexistence.schema_migrations WHERE filename = '$fname';" 2>/dev/null || echo "0")"
-  if [ "$applied" != "1" ]; then
-    echo "  Applying migration: $fname..."
-    {
-      echo "SET search_path TO coexistence, public;"
-      cat "$f"
-      echo "INSERT INTO coexistence.schema_migrations (filename) VALUES ('$fname') ON CONFLICT DO NOTHING;"
-    } | docker exec -i synapticchat-staging-db psql -v ON_ERROR_STOP=1 -U staging -d synapticchat_staging
-    MIGRATIONS_APPLIED=$((MIGRATIONS_APPLIED + 1))
-  fi
-done
-
-if [ "$MIGRATIONS_APPLIED" -gt 0 ]; then
-  echo "==> Applied ${MIGRATIONS_APPLIED} migration(s); restarting API and worker containers so lifespan hooks see full schema..."
-  "${COMPOSE[@]}" restart staging-backend-1 staging-backend-2 staging-worker
+MIGRATE_EXIT="$(docker inspect -f '{{.State.ExitCode}}' synapticchat-staging-migrate 2>/dev/null || echo '1')"
+if [ "$MIGRATE_EXIT" != "0" ]; then
+  echo "ERROR: synapticchat-staging-migrate exited with code ${MIGRATE_EXIT}"
+  docker logs synapticchat-staging-migrate --tail 40 || true
+  exit 1
 fi
 
 "${COMPOSE[@]}" ps

@@ -1,7 +1,8 @@
 import asyncio
 import json
 import logging
-from typing import Any, Optional, Set
+import re
+from typing import Any, AsyncIterator, Callable, Awaitable, Optional, Set
 
 from redis import asyncio as aioredis
 from redis.exceptions import RedisError
@@ -10,15 +11,30 @@ from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
+_STREAM_ID_RE = re.compile(r"^\d+-\d+$")
+
+
+def normalize_stream_cursor(last_id: Optional[str]) -> str:
+    """Validate an SSE Last-Event-ID for Redis XREAD; default new tabs to '$'."""
+    if isinstance(last_id, str):
+        cleaned = last_id.strip()
+        if _STREAM_ID_RE.match(cleaned):
+            return cleaned
+    return "$"
+
+
+def format_sse_frame(event: str, data: Any, event_id: Optional[str] = None) -> str:
+    """Format a Server-Sent Event frame with an optional SSE id field."""
+    prefix = f"id: {event_id}\n" if event_id else ""
+    return f"{prefix}event: {event}\ndata: {json.dumps(data)}\n\n"
+
 
 class EventBus:
-    """SSE event broadcaster supporting both process-local and Redis Pub/Sub fanout."""
+    """SSE event broadcaster backed by Redis Streams (with local fallback)."""
 
     def __init__(self):
         self._subscribers: Set[asyncio.Queue] = set()
         self._pub_redis: Optional[aioredis.Redis] = None
-        self._listener_task: Optional[asyncio.Task] = None
-        self._stop_event: Optional[asyncio.Event] = None
 
     def subscribe(self) -> asyncio.Queue:
         q = asyncio.Queue()
@@ -28,10 +44,10 @@ class EventBus:
     def unsubscribe(self, q: asyncio.Queue) -> None:
         self._subscribers.discard(q)
 
-    def _emit_local(self, event: str, data: Any) -> None:
+    def _emit_local(self, event: str, data: Any, event_id: Optional[str] = None) -> None:
         if not self._subscribers:
             return
-        msg = f"event: {event}\ndata: {json.dumps(data)}\n\n"
+        msg = format_sse_frame(event, data, event_id=event_id)
         for q in list(self._subscribers):
             try:
                 q.put_nowait(msg)
@@ -48,78 +64,78 @@ class EventBus:
             )
         return self._pub_redis
 
-    async def emit(self, event: str, data: Any) -> None:
+    async def emit(self, event: str, data: Any) -> Optional[str]:
+        """Publish an event to the bounded Redis Stream (or local queues if disabled)."""
         if settings.EVENTS_REDIS_ENABLED:
             try:
-                payload = json.dumps({"event": event, "data": data})
-                await self._get_pub_client().publish(settings.EVENTS_CHANNEL, payload)
-                return
-            except RedisError as err:
-                logger.warning("[events] Redis publish failed, falling back to local SSE: %s", err)
-        self._emit_local(event, data)
-
-    def handle_pubsub_message(self, raw_data: Any) -> None:
-        if not isinstance(raw_data, str):
-            return
-        try:
-            parsed = json.loads(raw_data)
-            event = parsed.get("event")
-            if event:
-                self._emit_local(event, parsed.get("data"))
-        except Exception as err:
-            logger.warning("[events] Ignoring malformed pubsub payload: %s", err)
-
-    async def _listen_loop(self) -> None:
-        while self._stop_event and not self._stop_event.is_set():
-            sub_client = None
-            pubsub = None
-            try:
-                sub_client = aioredis.from_url(
-                    settings.REDIS_URL,
-                    decode_responses=True,
-                    socket_connect_timeout=5,
+                entry_id = await self._get_pub_client().xadd(
+                    settings.EVENTS_STREAM,
+                    {"event": event, "data": json.dumps(data)},
+                    maxlen=settings.EVENTS_STREAM_MAXLEN,
+                    approximate=True,
                 )
-                pubsub = sub_client.pubsub()
-                await pubsub.subscribe(settings.EVENTS_CHANNEL)
-                logger.info("[events] Subscribed to Redis Pub/Sub channel '%s'", settings.EVENTS_CHANNEL)
-                while self._stop_event and not self._stop_event.is_set():
-                    message = await pubsub.get_message(ignore_subscribe_messages=True, timeout=1.0)
-                    if message and message.get("type") == "message":
-                        self.handle_pubsub_message(message.get("data"))
-            except asyncio.CancelledError:
-                break
-            except Exception as err:
-                logger.warning("[events] Pub/Sub listener error (reconnecting): %s", err)
-                await asyncio.sleep(1.0)
-            finally:
-                if pubsub is not None:
-                    try:
-                        await pubsub.unsubscribe(settings.EVENTS_CHANNEL)
-                        await pubsub.aclose()
-                    except Exception:
-                        pass
-                if sub_client is not None:
-                    try:
-                        await sub_client.aclose()
-                    except Exception:
-                        pass
+                return entry_id
+            except RedisError as err:
+                logger.warning("[events] Redis XADD failed, falling back to local SSE: %s", err)
+        self._emit_local(event, data)
+        return None
+
+    async def stream_redis_events(
+        self,
+        last_id: Optional[str] = None,
+        is_disconnected: Optional[Callable[[], Awaitable[bool]]] = None,
+        block_ms: int = 15000,
+    ) -> AsyncIterator[str]:
+        """Yield SSE frames from Redis Stream starting after last_id, with keepalives."""
+        cursor = normalize_stream_cursor(last_id)
+        client = aioredis.from_url(
+            settings.REDIS_URL,
+            decode_responses=True,
+            socket_connect_timeout=5,
+        )
+        try:
+            while True:
+                if is_disconnected and await is_disconnected():
+                    break
+                try:
+                    resp = await client.xread(
+                        {settings.EVENTS_STREAM: cursor},
+                        block=block_ms,
+                        count=100,
+                    )
+                except asyncio.CancelledError:
+                    break
+                except RedisError as err:
+                    logger.warning("[events] Redis XREAD error (retrying): %s", err)
+                    await asyncio.sleep(1.0)
+                    continue
+
+                if not resp:
+                    yield ": ka\n\n"
+                    continue
+
+                for _stream_name, entries in resp:
+                    for entry_id, fields in entries:
+                        cursor = entry_id
+                        ev_name = fields.get("event")
+                        raw_data = fields.get("data")
+                        if not ev_name:
+                            continue
+                        try:
+                            parsed = json.loads(raw_data) if isinstance(raw_data, str) else raw_data
+                        except Exception:
+                            parsed = raw_data
+                        yield format_sse_frame(ev_name, parsed, event_id=entry_id)
+        finally:
+            try:
+                await client.aclose()
+            except Exception:
+                pass
 
     async def start_listener(self) -> None:
-        if not settings.EVENTS_REDIS_ENABLED or self._listener_task is not None:
-            return
-        self._stop_event = asyncio.Event()
-        self._listener_task = asyncio.create_task(self._listen_loop())
+        return None
 
     async def stop_listener(self) -> None:
-        if self._stop_event is not None:
-            self._stop_event.set()
-        if self._listener_task is not None:
-            self._listener_task.cancel()
-            try:
-                await self._listener_task
-            except asyncio.CancelledError:
-                pass
-            self._listener_task = None
         if self._pub_redis is not None:
             try:
                 await self._pub_redis.aclose()

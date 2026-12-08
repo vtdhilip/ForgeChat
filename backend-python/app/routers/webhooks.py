@@ -303,6 +303,8 @@ async def process_whatsapp_webhook(request: Request):
                     # Incoming messages
                     for msg in value.get("messages", []):
                         m_id = msg.get("id")
+                        if not m_id:
+                            continue
                         m_from = normalize_phone(msg.get("from"))
                         m_type = msg.get("type", "unknown")
                         m_timestamp = (
@@ -353,24 +355,25 @@ async def process_whatsapp_webhook(request: Request):
                         )
                         org_id = acc_row["org_id"] if acc_row else None
 
-                        await conn.execute(
+                        inserted = await conn.fetchrow(
                             """
                             INSERT INTO coexistence.chat_history
                               (message_id, phone_number_id, wa_number, contact_number, to_number,
                                direction, message_type, message_body, raw_payload, media_url,
                                media_mime_type, status, timestamp, context_message_id, org_id)
                             VALUES ($1,$2,$3,$4,$5,'incoming',$6,$7,$8,$9,$10,'received',$11,$12,$13)
-                            ON CONFLICT (message_id) DO UPDATE SET
-                              status = EXCLUDED.status,
-                              raw_payload = EXCLUDED.raw_payload,
-                              org_id = COALESCE(coexistence.chat_history.org_id, EXCLUDED.org_id)
+                            ON CONFLICT (message_id) DO NOTHING
+                            RETURNING id
                             """,
                             m_id, phone_number_id, display_phone, m_from, display_phone,
                             m_type, body_text, json.dumps(body), media_url,
                             media_mime, m_timestamp, context_id, org_id
                         )
+                        if not inserted:
+                            logger.info(f"[webhook] Duplicate message {m_id} ignored")
+                            continue
 
-                        # Trigger Automations & AI Agent routing asynchronously
+                        # Trigger Automations & AI Agent routing asynchronously (only on first delivery)
                         record = {
                             "org_id": str(org_id) if org_id else None,
                             "message_id": m_id,
