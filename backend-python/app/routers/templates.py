@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 from app.core.database import db
 from app.middleware.auth import get_current_user, require_permission
-from app.middleware.tenant import get_tenant_context
+from app.middleware.tenant import get_tenant_context, get_optional_tenant_context
 from app.services.whatsapp_service import get_account_with_token
 from app.services.account_health import mark_account_health
 from app.integrations import meta_client
@@ -280,9 +280,11 @@ async def list_templates(
     accountId: Optional[str] = None,
     status: Optional[str] = None,
     q: Optional[str] = None,
-    tenant_ctx: dict = Depends(get_tenant_context)
+    tenant_ctx: dict = Depends(get_optional_tenant_context)
 ):
     org_id = tenant_ctx.get("org_id")
+    if not org_id:
+        return []
     where = []
     params = []
 

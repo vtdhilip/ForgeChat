@@ -21,7 +21,7 @@ from app.middleware.auth import (
     assert_wa_access,
     assert_contact_access
 )
-from app.middleware.tenant import get_tenant_context
+from app.middleware.tenant import get_tenant_context, get_optional_tenant_context
 from app.services.whatsapp_service import normalize_phone
 from app.services.message_sender import (
     resolve_account,
@@ -119,9 +119,11 @@ class StarMessageRequest(BaseModel):
 # --- Endpoints ---
 
 @router.get("/numbers")
-async def get_numbers(tenant_ctx: dict = Depends(get_tenant_context)):
+async def get_numbers(tenant_ctx: dict = Depends(get_optional_tenant_context)):
     user = tenant_ctx["user"]
-    org_id = tenant_ctx["org_id"]
+    org_id = tenant_ctx.get("org_id")
+    if not org_id:
+        return []
     is_admin = is_tenant_admin(user, tenant_ctx)
     params: List[Any] = [org_id]
     extra_filter = ""

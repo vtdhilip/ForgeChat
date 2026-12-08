@@ -6,7 +6,7 @@ from pydantic import BaseModel
 
 from app.core.database import db
 from app.middleware.auth import get_current_user, require_permission
-from app.middleware.tenant import get_tenant_context
+from app.middleware.tenant import get_tenant_context, get_optional_tenant_context
 
 router = APIRouter(prefix="/api/agents", tags=["AI Agents"])
 
@@ -133,8 +133,10 @@ class ToolUpdate(BaseModel):
     isEnabled: Optional[bool] = None
 
 @router.get("")
-async def list_agents(tenant_ctx: dict = Depends(get_tenant_context)):
-    org_id = tenant_ctx["org_id"]
+async def list_agents(tenant_ctx: dict = Depends(get_optional_tenant_context)):
+    org_id = tenant_ctx.get("org_id")
+    if not org_id:
+        return []
     rows = await db.fetch(
         """
         SELECT a.*,

@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 from app.core.database import db
 from app.middleware.auth import require_permission, get_current_user
-from app.middleware.tenant import get_tenant_context
+from app.middleware.tenant import get_tenant_context, get_optional_tenant_context
 
 router = APIRouter(prefix="/api/contact-fields", tags=["Contact Fields"])
 
@@ -34,8 +34,10 @@ class ContactFieldUpdate(BaseModel):
     sortOrder: Optional[int] = None
 
 @router.get("")
-async def list_contact_fields(tenant_ctx: dict = Depends(get_tenant_context)):
-    org_id = tenant_ctx["org_id"]
+async def list_contact_fields(tenant_ctx: dict = Depends(get_optional_tenant_context)):
+    org_id = tenant_ctx.get("org_id")
+    if not org_id:
+        return []
     rows = await db.fetch(
         """
         SELECT id, name, description, field_type, sort_order, created_at, updated_at

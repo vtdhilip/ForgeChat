@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 from app.core.database import db
 from app.middleware.auth import require_permission, get_current_user, require_admin
-from app.middleware.tenant import get_tenant_context
+from app.middleware.tenant import get_tenant_context, get_optional_tenant_context
 from app.services.product_catalog import sync_products_from_shopify
 
 router = APIRouter(prefix="/api", tags=["Categories & Tags"])
@@ -43,8 +43,10 @@ class ShopifySyncRequest(BaseModel):
 # --- Categories ---
 
 @router.get("/categories")
-async def list_categories(tenant_ctx: dict = Depends(get_tenant_context)):
-    org_id = tenant_ctx["org_id"]
+async def list_categories(tenant_ctx: dict = Depends(get_optional_tenant_context)):
+    org_id = tenant_ctx.get("org_id")
+    if not org_id:
+        return []
     rows = await db.fetch(
         "SELECT id, name, description, created_at, updated_at FROM coexistence.categories WHERE org_id = $1::uuid ORDER BY name ASC",
         org_id
@@ -113,8 +115,10 @@ async def delete_category(
 # --- Tags ---
 
 @router.get("/tags")
-async def list_tags(tenant_ctx: dict = Depends(get_tenant_context)):
-    org_id = tenant_ctx["org_id"]
+async def list_tags(tenant_ctx: dict = Depends(get_optional_tenant_context)):
+    org_id = tenant_ctx.get("org_id")
+    if not org_id:
+        return []
     rows = await db.fetch(
         """
         SELECT t.id, t.name, t.color, t.category_id, t.created_at, t.updated_at,

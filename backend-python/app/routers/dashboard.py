@@ -4,7 +4,7 @@ from typing import Optional, List, Dict, Any
 from fastapi import APIRouter, HTTPException, Depends, Query, Request
 from app.core.database import db
 from app.middleware.auth import get_current_user, is_tenant_admin
-from app.middleware.tenant import get_tenant_context
+from app.middleware.tenant import get_optional_tenant_context
 from app.services.whatsapp_service import normalize_phone
 
 router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"])
@@ -13,15 +13,12 @@ RANGE_DAYS = {"7d": 7, "30d": 30, "90d": 90}
 LEAD_SOURCE_CATEGORY = os.getenv("LEAD_SOURCE_CATEGORY", "Lead Source")
 
 async def get_connected_wa_numbers(org_id: Optional[str] = None) -> List[str]:
-    if org_id:
-        rows = await db.fetch(
-            "SELECT display_phone_number AS wa FROM coexistence.whatsapp_accounts WHERE org_id = $1::uuid AND is_active = true",
-            org_id
-        )
-    else:
-        rows = await db.fetch(
-            "SELECT display_phone_number AS wa FROM coexistence.whatsapp_accounts WHERE is_active = true"
-        )
+    if not org_id:
+        return []
+    rows = await db.fetch(
+        "SELECT display_phone_number AS wa FROM coexistence.whatsapp_accounts WHERE org_id = $1::uuid AND is_active = true",
+        org_id
+    )
     return [normalize_phone(r["wa"]) for r in rows if r.get("wa") and normalize_phone(r["wa"])]
 
 def apply_scope(sql: str, params: list, admin: bool, uid: int, kind: str, wa_numbers: List[str]):
@@ -49,18 +46,50 @@ def pct(cur: int, prev: int) -> Optional[int]:
         return None
     return round(((cur - prev) / prev) * 100)
 
+def _empty_dashboard(r_key: str, admin: bool, days: int) -> Dict[str, Any]:
+    kpis = [
+        {"key": "contacts", "label": "Total Contacts", "value": 0, "unit": "", "delta": None, "sub": "+0 new", "tooltip": "All contacts captured." if admin else "Contacts assigned to you."},
+        {"key": "newLeads", "label": "New Leads", "value": 0, "unit": "", "delta": None, "sub": f"in last {days}d", "tooltip": f"New contacts tagged under the “{LEAD_SOURCE_CATEGORY}” category."},
+        {"key": "open", "label": "Open Conversations", "value": 0, "unit": "", "delta": None, "sub": "awaiting reply", "tooltip": "Conversations awaiting a reply."},
+        {"key": "sent", "label": "Messages Sent", "value": 0, "unit": "", "delta": None, "sub": "0 received", "tooltip": "Outbound WhatsApp messages in the period."},
+        {"key": "response", "label": "Response Rate", "value": 0, "unit": "%", "delta": None, "sub": "0/0 replied", "tooltip": "Share of inbound conversations that received at least one reply."},
+    ]
+    automations = None
+    broadcasts = None
+    if admin:
+        automations = {"active": 0, "total": 0, "runs": {"total": 0, "success": 0, "error": 0, "paused": 0}, "successRate": None}
+        broadcasts = {"campaigns": 0, "recent": []}
+        kpis.append({"key": "automations", "label": "Active Automations", "value": 0, "unit": "", "delta": None, "sub": "of 0 total", "tooltip": "Automation flows currently enabled."})
+    else:
+        kpis.append({"key": "convos", "label": "Active Conversations", "value": 0, "unit": "", "delta": None, "sub": "0 received", "tooltip": "Your customer threads with at least one message."})
+    return {
+        "range": r_key,
+        "scope": "admin" if admin else "bda",
+        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "kpis": kpis,
+        "funnel": {"categories": [], "stages": [], "total": 0},
+        "tagDistribution": [],
+        "automations": automations,
+        "broadcasts": broadcasts,
+        "alerts": [],
+    }
+
+
 @router.get("")
 async def get_dashboard(
     range: Optional[str] = "7d",
     funnelCategory: Optional[str] = None,
-    tenant_ctx: dict = Depends(get_tenant_context),
+    tenant_ctx: dict = Depends(get_optional_tenant_context),
 ):
     user = tenant_ctx["user"]
     admin = is_tenant_admin(user, tenant_ctx)
     uid = user["id"]
     r_key = range if range in RANGE_DAYS else "7d"
     days = RANGE_DAYS[r_key]
-    connected_wa_numbers = await get_connected_wa_numbers(tenant_ctx["org_id"])
+    org_id = tenant_ctx.get("org_id")
+    if not org_id:
+        return _empty_dashboard(r_key, admin, days)
+    connected_wa_numbers = await get_connected_wa_numbers(org_id)
 
     async def q(sql: str, params: list, kind: str):
         query_sql, query_params = apply_scope(sql, params, admin, uid, kind, connected_wa_numbers)

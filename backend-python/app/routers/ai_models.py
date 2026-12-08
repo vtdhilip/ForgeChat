@@ -4,7 +4,7 @@ from typing import Optional, List, Dict, Any
 from app.core.database import db
 from app.core.crypto import encrypt, decrypt, mask_secret
 from app.middleware.auth import get_current_user, require_admin
-from app.middleware.tenant import get_tenant_context
+from app.middleware.tenant import get_tenant_context, get_optional_tenant_context
 
 router = APIRouter(prefix="/api/ai-models", tags=["AI Models"])
 
@@ -36,8 +36,10 @@ class AIModelUpdate(BaseModel):
     label: Optional[str] = None
 
 @router.get("")
-async def list_ai_models(tenant_ctx: dict = Depends(get_tenant_context)):
-    org_id = tenant_ctx["org_id"]
+async def list_ai_models(tenant_ctx: dict = Depends(get_optional_tenant_context)):
+    org_id = tenant_ctx.get("org_id")
+    if not org_id:
+        return []
     rows = await db.fetch(
         "SELECT * FROM coexistence.ai_models WHERE org_id = $1::uuid ORDER BY created_at DESC",
         org_id

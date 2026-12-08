@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 from app.core.database import db
 from app.middleware.auth import get_current_user, require_permission
-from app.middleware.tenant import get_tenant_context
+from app.middleware.tenant import get_tenant_context, get_optional_tenant_context
 from app.util import storage
 from app.integrations import meta_client
 from app.services.whatsapp_service import get_account_with_token
@@ -71,11 +71,13 @@ class MediaUpdate(BaseModel):
 @router.get("")
 async def list_media(
     accountId: Optional[int] = None,
-    tenant_ctx: dict = Depends(get_tenant_context),
+    tenant_ctx: dict = Depends(get_optional_tenant_context),
     user: dict = Depends(require_permission("media-library"))
 ):
     await mark_expired()
-    org_id = tenant_ctx["org_id"]
+    org_id = tenant_ctx.get("org_id")
+    if not org_id:
+        return {"media": []}
     params = [org_id]
     acc_filter = ""
     if accountId:

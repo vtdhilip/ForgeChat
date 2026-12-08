@@ -28,16 +28,14 @@ class TenantContext:
         except KeyError:
             return default
 
-async def get_tenant_context(
+async def _resolve_tenant_context(
     request: Request,
-    user: Dict[str, Any] = Depends(get_current_user)
-) -> TenantContext:
-    """
-    Resolves the active organization for the current user and sets request.state.org_id.
-    """
+    user: Dict[str, Any],
+) -> Optional[TenantContext]:
+    """Resolve active organization for the user, returning None if no orgs exist."""
     user_id = user["id"]
     is_super_admin = user.get("role") == "admin"
-    
+
     requested_org_id = (
         request.headers.get("x-org-id") or
         request.headers.get("x-tenant-id") or
@@ -79,27 +77,23 @@ async def get_tenant_context(
     if not org_data:
         # Fallback to system default organization
         default_rows = await db.fetch("SELECT id, name, slug, plan, settings FROM coexistence.organizations ORDER BY created_at ASC LIMIT 1")
-        if default_rows:
-            def_org = default_rows[0]
-            await db.execute(
-                """
-                INSERT INTO coexistence.organization_members (org_id, user_id, role)
-                VALUES ($1, $2, 'member')
-                ON CONFLICT (org_id, user_id) DO NOTHING
-                """,
-                def_org["id"], user_id
-            )
-            org_data = dict(def_org)
-            org_data["member_role"] = "member"
-        else:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail="No organization configured in the system"
-            )
+        if not default_rows:
+            return None
+        def_org = default_rows[0]
+        await db.execute(
+            """
+            INSERT INTO coexistence.organization_members (org_id, user_id, role)
+            VALUES ($1, $2, 'member')
+            ON CONFLICT (org_id, user_id) DO NOTHING
+            """,
+            def_org["id"], user_id
+        )
+        org_data = dict(def_org)
+        org_data["member_role"] = "member"
 
     org_id_str = str(org_data["id"])
     member_role = org_data.get("member_role", "viewer")
-    
+
     raw_settings = org_data.get("settings") or {}
     if isinstance(raw_settings, str):
         try:
@@ -125,6 +119,39 @@ async def get_tenant_context(
     request.state.org_role = member_role
     request.state.org = org_dict
     return ctx
+
+
+async def get_tenant_context(
+    request: Request,
+    user: Dict[str, Any] = Depends(get_current_user)
+) -> TenantContext:
+    """Require an active organization context for tenant-scoped operations."""
+    ctx = await _resolve_tenant_context(request, user)
+    if ctx is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No organization configured in the system. Create an organization first."
+        )
+    return ctx
+
+
+async def get_optional_tenant_context(
+    request: Request,
+    user: Dict[str, Any] = Depends(get_current_user)
+) -> TenantContext:
+    """Allow super-admins to load empty read views before any organization exists."""
+    ctx = await _resolve_tenant_context(request, user)
+    if ctx is not None:
+        return ctx
+    if user.get("role") == "admin":
+        request.state.org_id = None
+        request.state.org_role = "owner"
+        request.state.org = {}
+        return TenantContext(org_id=None, org_role="owner", org={}, user=user)
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="No organization assigned to your account"
+    )
 
 def require_org_role(*allowed_roles: str) -> Callable:
     async def dependency(ctx: TenantContext = Depends(get_tenant_context)) -> TenantContext:

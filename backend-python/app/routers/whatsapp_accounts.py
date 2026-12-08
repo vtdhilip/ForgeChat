@@ -4,7 +4,7 @@ from typing import Optional, List, Dict, Any
 from app.core.database import db
 from app.core.crypto import encrypt, decrypt, mask_secret
 from app.middleware.auth import get_current_user, require_permission
-from app.middleware.tenant import get_tenant_context
+from app.middleware.tenant import get_tenant_context, get_optional_tenant_context
 from app.services.whatsapp_service import fetch_phone_meta, get_account_by_phone_number
 
 router = APIRouter(prefix="/api/whatsapp-accounts", tags=["WhatsApp Accounts"])
@@ -75,10 +75,12 @@ class WhatsAppAccountUpdate(BaseModel):
 @router.get("")
 async def list_accounts(
     activeOnly: Optional[str] = None,
-    tenant_ctx: dict = Depends(get_tenant_context)
+    tenant_ctx: dict = Depends(get_optional_tenant_context)
 ):
     user = tenant_ctx["user"]
     org_id = tenant_ctx.get("org_id")
+    if not org_id:
+        return []
     
     query = "SELECT * FROM coexistence.whatsapp_accounts WHERE ($1::boolean IS NULL OR is_active = $1)"
     params = [True if activeOnly == "true" else None]

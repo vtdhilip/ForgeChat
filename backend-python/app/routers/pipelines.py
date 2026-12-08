@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 from app.core.database import db
 from app.middleware.auth import get_current_user, require_permission, is_tenant_admin, audit_log
-from app.middleware.tenant import get_tenant_context
+from app.middleware.tenant import get_tenant_context, get_optional_tenant_context
 
 router = APIRouter(prefix="/api", tags=["Pipelines & Deals"])
 
@@ -144,8 +144,10 @@ class DealMove(BaseModel):
 # --- Pipelines Routes ---
 
 @router.get("/pipelines")
-async def list_pipelines(tenant_ctx: dict = Depends(get_tenant_context)):
-    org_id = tenant_ctx["org_id"]
+async def list_pipelines(tenant_ctx: dict = Depends(get_optional_tenant_context)):
+    org_id = tenant_ctx.get("org_id")
+    if not org_id:
+        return []
     pipes = await db.fetch(
         "SELECT * FROM coexistence.pipelines WHERE org_id = $1::uuid ORDER BY is_default DESC, position ASC, id ASC",
         org_id

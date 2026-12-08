@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 from app.core.database import db
 from app.middleware.auth import get_current_user, require_permission
-from app.middleware.tenant import get_tenant_context
+from app.middleware.tenant import get_tenant_context, get_optional_tenant_context
 
 router = APIRouter(prefix="/api/chatbots", tags=["Chatbots & Automations"])
 executions_router = APIRouter(prefix="/api/executions", tags=["Chatbot Executions"])
@@ -96,8 +96,10 @@ class ChatbotUpdate(BaseModel):
     config: Optional[Dict[str, Any]] = None
 
 @router.get("")
-async def list_chatbots(tenant_ctx: dict = Depends(get_tenant_context)):
-    org_id = tenant_ctx["org_id"]
+async def list_chatbots(tenant_ctx: dict = Depends(get_optional_tenant_context)):
+    org_id = tenant_ctx.get("org_id")
+    if not org_id:
+        return []
     rows = await db.fetch(
         """
         SELECT id, name, description, status, trigger_type, config, created_at, updated_at
