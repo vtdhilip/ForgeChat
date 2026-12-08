@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from app.core.database import db
 from app.middleware.auth import get_current_user, require_permission
 from app.middleware.tenant import get_tenant_context
-from app.util import pg_storage
+from app.util import storage
 from app.integrations import meta_client
 from app.services.whatsapp_service import get_account_with_token
 
@@ -139,8 +139,8 @@ async def upload_media(
         if not acc_check:
             raise HTTPException(status_code=403, detail="WhatsApp account does not belong to your organization")
 
-    await pg_storage.ensure_bucket()
-    await pg_storage.put_object(object_key, contents, mime)
+    await storage.ensure_bucket()
+    storage_backend = await storage.put_object(object_key, contents, mime)
 
     clean_name = name[:255] if name else None
     clean_notes = notes[:500] if notes else None
@@ -150,11 +150,11 @@ async def upload_media(
         INSERT INTO coexistence.media_library
           (filename, original_name, name, mime_type, size_bytes, media_type,
            storage_backend, storage_key, sha256, notes, uploaded_by, whatsapp_account_id, org_id)
-        VALUES ($1, $2, $3, $4, $5, $6, 'postgres', $7, $8, $9, $10, $11, $12::uuid)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13::uuid)
         RETURNING *
         """,
         stored, file.filename, clean_name, mime, len(contents), m_type,
-        object_key, sha, clean_notes, user.get("id"), target_account_id, org_id
+        storage_backend, object_key, sha, clean_notes, user.get("id"), target_account_id, org_id
     )
     return {"media": row_to_media(dict(row))}
 
@@ -195,12 +195,12 @@ async def delete_media(
 ):
     org_id = tenant_ctx["org_id"]
     row = await db.fetchrow(
-        "UPDATE coexistence.media_library SET deleted_at = NOW() WHERE id = $1 AND org_id = $2::uuid AND deleted_at IS NULL RETURNING storage_key",
+        "UPDATE coexistence.media_library SET deleted_at = NOW() WHERE id = $1 AND org_id = $2::uuid AND deleted_at IS NULL RETURNING storage_key, storage_backend",
         media_id, org_id
     )
     if not row:
         raise HTTPException(status_code=404, detail="Not found")
-    await pg_storage.remove_object(row["storage_key"])
+    await storage.remove_object(row["storage_key"], backend_hint=row.get("storage_backend"))
     return {"ok": True}
 
 @router.get("/{media_id}/download")
@@ -211,12 +211,12 @@ async def download_media(
 ):
     org_id = tenant_ctx["org_id"]
     row = await db.fetchrow(
-        "SELECT storage_key, mime_type, original_name, name FROM coexistence.media_library WHERE id = $1 AND org_id = $2::uuid AND deleted_at IS NULL",
+        "SELECT storage_key, storage_backend, mime_type, original_name, name FROM coexistence.media_library WHERE id = $1 AND org_id = $2::uuid AND deleted_at IS NULL",
         media_id, org_id
     )
     if not row:
         raise HTTPException(status_code=404, detail="Not found")
-    data = await pg_storage.get_object_buffer(row["storage_key"])
+    data, _, _ = await storage.get_object_bytes(row["storage_key"], backend_hint=row.get("storage_backend"))
     display_name = row["name"] or row["original_name"] or f"media-{media_id}"
     return Response(
         content=data,
@@ -262,7 +262,7 @@ async def sync_media_to_account(media_id: int, account_id: int, org_id: Optional
     )
 
     try:
-        buf = await pg_storage.get_object_buffer(media["storage_key"])
+        buf, _, _ = await storage.get_object_bytes(media["storage_key"], backend_hint=media.get("storage_backend"))
         meta_id = await meta_client.upload_media(
             access_token=account["accessToken"],
             phone_number_id=account["phoneNumberId"],

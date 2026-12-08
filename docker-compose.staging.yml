@@ -1,16 +1,36 @@
-# Synaptic Chat — Isolated Staging Stack (Python FastAPI + React SPA)
+# Synaptic Chat — Isolated Staging Stack (Exercises 1, 2 & 3)
 #
-# Runs completely separate from production (`forgechat`):
-#   - Own Compose project (`synapticchat-staging`)
-#   - Own internal bridge network (`staging`), no network path to prod DB/Redis
-#   - Own volumes (`staging_pg`, `staging_redis`, `staging_secrets`, `staging_media`, `staging_uploads`)
-#   - Frontend bound to loopback only (`127.0.0.1:${STAGING_HTTP_PORT:-8081}:80`)
-#     for reverse-proxying by host Caddy (no public ports on DB/Redis/API)
+# Demonstrates full horizontal-scaling readiness completely isolated from production (`forgechat`):
+#   - Exercise 1: Durable Redis Streams outbound queue + `staging-worker`
+#   - Exercise 2: S3-compatible Object Storage (`staging-minio`), zero local media/uploads state
+#   - Exercise 3: Stateless `API x2` (`staging-backend-1` + `staging-backend-2`) + Redis Pub/Sub SSE
 #
-# Quick deploy (on VPS inside /root/apps/SynapticChat-staging):
-#   ./scripts/deploy_staging.sh --local
+# Frontend bound to loopback only (`127.0.0.1:${STAGING_HTTP_PORT:-8081}:80`) for host Caddy.
 
 name: synapticchat-staging
+
+x-backend-base: &backend_base
+  build:
+    context: ./backend-python
+    dockerfile: Dockerfile
+  restart: unless-stopped
+  env_file:
+    - ${STAGING_ENV_FILE:-.env.staging}
+  environment:
+    PORT: "3011"
+    SYNAPTICCHAT_DATA_DIR: /app/data
+    FORGECHAT_DATA_DIR: /app/data
+  volumes:
+    - staging_secrets:/app/data
+  networks:
+    - staging
+  depends_on:
+    staging-db:
+      condition: service_healthy
+    staging-redis:
+      condition: service_healthy
+    staging-minio:
+      condition: service_started
 
 services:
   staging-db:
@@ -33,7 +53,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 256M
+          memory: 224M
 
   staging-redis:
     container_name: synapticchat-staging-redis
@@ -54,84 +74,74 @@ services:
         limits:
           memory: 64M
 
-  staging-backend:
-    container_name: synapticchat-staging-backend
-    build:
-      context: ./backend-python
-      dockerfile: Dockerfile
+  staging-minio:
+    container_name: synapticchat-staging-minio
+    image: minio/minio:latest
     restart: unless-stopped
-    env_file:
-      - ${STAGING_ENV_FILE:-.env.staging}
+    command: ["server", "/data", "--console-address", ":9001"]
     environment:
-      PORT: "3011"
-      SYNAPTICCHAT_DATA_DIR: /app/data
-      FORGECHAT_DATA_DIR: /app/data
-      MEDIA_DIR: /app/media
-      UPLOADS_DIR: /app/uploads
+      MINIO_ROOT_USER: ${OBJECT_STORAGE_ACCESS_KEY:?Set OBJECT_STORAGE_ACCESS_KEY in .env.staging}
+      MINIO_ROOT_PASSWORD: ${OBJECT_STORAGE_SECRET_KEY:?Set OBJECT_STORAGE_SECRET_KEY in .env.staging}
+    volumes:
+      - staging_minio:/data
+    expose:
+      - "9000"
+    networks:
+      - staging
+    deploy:
+      resources:
+        limits:
+          memory: 160M
+
+  staging-backend-1:
+    <<: *backend_base
+    container_name: synapticchat-staging-backend-1
+    hostname: api-1
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "3011"]
     expose:
       - "3011"
-    volumes:
-      - staging_secrets:/app/data
-      - staging_media:/app/media
-      - staging_uploads:/app/uploads
-    networks:
-      - staging
-    depends_on:
-      staging-db:
-        condition: service_healthy
-      staging-redis:
-        condition: service_healthy
     deploy:
       resources:
         limits:
-          memory: 256M
+          memory: 224M
+
+  staging-backend-2:
+    <<: *backend_base
+    container_name: synapticchat-staging-backend-2
+    hostname: api-2
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "3011"]
+    expose:
+      - "3011"
+    deploy:
+      resources:
+        limits:
+          memory: 224M
 
   staging-worker:
+    <<: *backend_base
     container_name: synapticchat-staging-worker
-    build:
-      context: ./backend-python
-      dockerfile: Dockerfile
-    restart: unless-stopped
-    env_file:
-      - ${STAGING_ENV_FILE:-.env.staging}
-    environment:
-      SYNAPTICCHAT_DATA_DIR: /app/data
-      FORGECHAT_DATA_DIR: /app/data
-      MEDIA_DIR: /app/media
-      UPLOADS_DIR: /app/uploads
+    hostname: send-worker
     command: ["python", "-m", "app.worker"]
-    volumes:
-      - staging_secrets:/app/data
-      - staging_media:/app/media
-      - staging_uploads:/app/uploads
-    networks:
-      - staging
-    depends_on:
-      staging-db:
-        condition: service_healthy
-      staging-redis:
-        condition: service_healthy
     deploy:
       resources:
         limits:
-          memory: 256M
+          memory: 224M
 
   staging-frontend:
     container_name: synapticchat-staging-frontend
     build:
       context: ./frontend
       dockerfile: Dockerfile
-      args:
-        BACKEND_HOST: staging-backend
-        BACKEND_PORT: "3011"
     restart: unless-stopped
     ports:
       - "127.0.0.1:${STAGING_HTTP_PORT:-8081}:80"
+    volumes:
+      - ./frontend/nginx.staging.conf:/etc/nginx/conf.d/default.conf:ro
     networks:
       - staging
     depends_on:
-      - staging-backend
+      - staging-backend-1
+      - staging-backend-2
     deploy:
       resources:
         limits:
@@ -141,8 +151,7 @@ volumes:
   staging_pg:
   staging_redis:
   staging_secrets:
-  staging_media:
-  staging_uploads:
+  staging_minio:
 
 networks:
   staging:

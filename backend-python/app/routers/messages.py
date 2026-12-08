@@ -11,7 +11,9 @@ from fastapi import APIRouter, HTTPException, Depends, Query, UploadFile, File, 
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
+from app.core.config import settings
 from app.core.database import db
+from app.util import storage
 from app.middleware.auth import (
     get_current_user,
     is_admin_user,
@@ -51,14 +53,27 @@ def sanitize_context_id(msg_id: Optional[str]) -> Optional[str]:
         return None
     return msg_id
 
-def persist_outbound_media(account_digits: str, message_id: str, file_bytes: bytes, ext: str) -> Tuple[str, int]:
+async def persist_outbound_media(
+    account_digits: str,
+    message_id: str,
+    file_bytes: bytes,
+    ext: str,
+    mime_type: str = "application/octet-stream",
+) -> Tuple[str, int]:
     now = datetime.now(timezone.utc)
     ym = f"{now.year}{now.month:02d}"
     acc = account_digits or "unknown"
-    dir_path = os.path.join(MEDIA_DIR, acc, ym)
-    os.makedirs(dir_path, exist_ok=True)
     clean_id = re.sub(r"[^A-Za-z0-9._-]", "_", str(message_id))[:200]
     filename = f"{clean_id}.{ext or 'bin'}"
+
+    if settings.OBJECT_STORAGE_ENABLED:
+        object_key = f"chat-media/{acc}/{ym}/{filename}"
+        await storage.ensure_bucket()
+        await storage.put_object(object_key, file_bytes, mime_type)
+        return f"s3://{object_key}", len(file_bytes)
+
+    dir_path = os.path.join(MEDIA_DIR, acc, ym)
+    os.makedirs(dir_path, exist_ok=True)
     abs_path = os.path.join(dir_path, filename)
     with open(abs_path, "wb") as f:
         f.write(file_bytes)
@@ -968,11 +983,12 @@ async def send_media_msg(
     )
 
     ext = (file.filename or "").split(".")[-1].lower() if "." in (file.filename or "") else "bin"
-    abs_path, size = persist_outbound_media(
+    abs_path, size = await persist_outbound_media(
         account_digits=normalize_phone(acc.get("displayPhoneNumber")),
         message_id=local_id,
         file_bytes=file_bytes,
-        ext=ext
+        ext=ext,
+        mime_type=mime,
     )
 
     await db.execute(

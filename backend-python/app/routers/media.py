@@ -6,6 +6,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from app.core.database import db
 from app.middleware.auth import get_current_user, assert_contact_access
 from app.middleware.tenant import get_tenant_context
+from app.util import storage
 
 router = APIRouter(prefix="/api/media", tags=["Media"])
 
@@ -44,12 +45,7 @@ async def get_media(
     if row["media_status"] != "stored" or not row["media_storage_path"]:
         raise HTTPException(status_code=404, detail="Media not available")
 
-    safe_path = resolve_safe(row["media_storage_path"])
-    if not safe_path or not os.path.isfile(safe_path):
-        raise HTTPException(status_code=404, detail="File missing on disk")
-
     mime = row["media_mime_type"] or "application/octet-stream"
-    file_size = os.path.getsize(safe_path)
     fname = row["media_filename"] or row["message_body"] or message_id
     clean_fname = re.sub(r"[^\w. -]", "_", fname)
 
@@ -64,9 +60,35 @@ async def get_media(
         "Cache-Control": "private, max-age=86400",
         "Content-Disposition": content_disposition
     }
+    range_header = request.headers.get("Range")
+
+    storage_path = row["media_storage_path"]
+    if storage_path.startswith("s3://"):
+        object_key = storage_path[len("s3://"):]
+        try:
+            data, content_range, _ = await storage.get_object_bytes(
+                object_key,
+                byte_range=range_header,
+                backend_hint="s3",
+            )
+        except Exception as err:
+            raise HTTPException(status_code=404, detail=f"Media object not found: {err}")
+
+        if range_header and content_range:
+            headers["Content-Range"] = content_range
+            headers["Content-Length"] = str(len(data))
+            return Response(content=data, status_code=206, media_type=mime, headers=headers)
+
+        headers["Content-Length"] = str(len(data))
+        return Response(content=data, media_type=mime, headers=headers)
+
+    safe_path = resolve_safe(storage_path)
+    if not safe_path or not os.path.isfile(safe_path):
+        raise HTTPException(status_code=404, detail="File missing on disk")
+
+    file_size = os.path.getsize(safe_path)
 
     # Handle Range header
-    range_header = request.headers.get("Range")
     if range_header:
         m = re.match(r"bytes=(\d*)-(\d*)", range_header)
         if m:

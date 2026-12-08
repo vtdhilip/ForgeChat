@@ -97,8 +97,8 @@ for f in $(ls db/migrations/*.sql 2>/dev/null | sort); do
 done
 
 if [ "$MIGRATIONS_APPLIED" -gt 0 ]; then
-  echo "==> Applied ${MIGRATIONS_APPLIED} migration(s); restarting staging-backend and staging-worker so lifespan hooks see full schema..."
-  "${COMPOSE[@]}" restart staging-backend staging-worker
+  echo "==> Applied ${MIGRATIONS_APPLIED} migration(s); restarting API and worker containers so lifespan hooks see full schema..."
+  "${COMPOSE[@]}" restart staging-backend-1 staging-backend-2 staging-worker
 fi
 
 "${COMPOSE[@]}" ps

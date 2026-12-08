@@ -26,6 +26,19 @@ class Settings(BaseSettings):
     SEND_QUEUE_MAX_ATTEMPTS: int = int(os.getenv("SEND_QUEUE_MAX_ATTEMPTS", "4"))
     SEND_QUEUE_RECLAIM_IDLE_MS: int = int(os.getenv("SEND_QUEUE_RECLAIM_IDLE_MS", "60000"))
     SEND_RATE_MAX: int = int(os.getenv("SEND_RATE_MAX", "60"))
+
+    # SSE Events Pub/Sub (Redis)
+    EVENTS_REDIS_ENABLED: bool = os.getenv("EVENTS_REDIS_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+    EVENTS_CHANNEL: str = os.getenv("EVENTS_CHANNEL", "synapticchat:events")
+
+    # Object Storage (S3 / Cloudflare R2 / MinIO)
+    OBJECT_STORAGE_ENABLED: bool = os.getenv("OBJECT_STORAGE_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+    OBJECT_STORAGE_ENDPOINT: Optional[str] = os.getenv("OBJECT_STORAGE_ENDPOINT")
+    OBJECT_STORAGE_BUCKET: str = os.getenv("OBJECT_STORAGE_BUCKET", "synapticchat-media")
+    OBJECT_STORAGE_ACCESS_KEY: str = os.getenv("OBJECT_STORAGE_ACCESS_KEY", "")
+    OBJECT_STORAGE_SECRET_KEY: str = os.getenv("OBJECT_STORAGE_SECRET_KEY", "")
+    OBJECT_STORAGE_REGION: str = os.getenv("OBJECT_STORAGE_REGION", "auto")
+    OBJECT_STORAGE_FORCE_PATH_STYLE: bool = os.getenv("OBJECT_STORAGE_FORCE_PATH_STYLE", "true").strip().lower() in ("1", "true", "yes", "on")
     
     # Storage & Persistence
     DATA_DIR: str = os.getenv("SYNAPTICCHAT_DATA_DIR") or os.getenv("FORGECHAT_DATA_DIR") or "/app/data"

@@ -6,7 +6,9 @@ import uvicorn
 
 from app.core.config import settings
 from app.core.database import db
+from app.core.events import bus
 from app.queue.send_queue import close_redis_client
+from app.util import storage
 from app.routers import (
     health,
     auth,
@@ -42,8 +44,15 @@ async def lifespan(app: FastAPI):
         await ensure_mcp_tables()
     except Exception as e:
         print(f"[MCP] Warning: ensure_mcp_tables failed: {e}")
+    if settings.OBJECT_STORAGE_ENABLED:
+        try:
+            await storage.ensure_bucket()
+        except Exception as e:
+            print(f"[Storage] Warning: ensure_bucket failed: {e}")
+    await bus.start_listener()
     yield
     print("[Synaptic Chat] Shutting down Python FastAPI backend...")
+    await bus.stop_listener()
     await close_redis_client()
     await db.disconnect()
 
@@ -99,6 +108,7 @@ app.include_router(chatbots.executions_router)
 app.include_router(agents.router)
 app.include_router(dashboard.router)
 app.include_router(uploads.router)
+app.include_router(uploads.public_uploads_router)
 app.include_router(agent_conversation.router)
 app.include_router(google_integrations.router)
 app.include_router(mcp.mcp_admin_router)
