@@ -12,7 +12,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from app.migrate import MIGRATE_ADVISORY_LOCK_ID, apply_pending_migrations
-from app.routers.webhooks import whatsapp_webhook
+from app.routers.webhooks import process_whatsapp_webhook
 from app.scheduler import run_once
 from scripts.migrate_media_to_s3 import migrate_library_batch
 
@@ -112,7 +112,7 @@ class TestStagingHardening(unittest.IsolatedAsyncioTestCase):
              patch("app.routers.webhooks.bus.emit", new=AsyncMock()) as mock_emit, \
              patch("app.engine.automation_engine.evaluate_triggers", mock_eval), \
              patch("app.services.agent_router.route_if_active", mock_route):
-            res = await whatsapp_webhook(req)
+            res = await process_whatsapp_webhook(req)
             await asyncio.sleep(0)
 
         self.assertEqual(res, {"ok": True})
