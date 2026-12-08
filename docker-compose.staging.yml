@@ -96,7 +96,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 160M
+          memory: 256M
 
   staging-backend-1:
     <<: *backend_base
