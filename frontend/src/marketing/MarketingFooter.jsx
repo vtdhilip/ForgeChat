@@ -41,7 +41,7 @@ export default function MarketingFooter({ onNavigate, onOpenDemo }) {
                 style={{ width: 28, height: 28, objectFit: 'contain' }}
                 onError={(e) => { e.currentTarget.style.display = 'none'; }}
               />
-              <span style={{ fontSize: 18, fontWeight: 800, color: '#ffffff', letterSpacing: '-0.02em' }}>
+              <span style={{ fontSize: 18, fontWeight: 600, color: '#ffffff', letterSpacing: '-0.02em' }}>
                 Synaptic Chat
               </span>
             </div>

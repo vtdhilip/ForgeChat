@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Calculator, Check, ArrowRight, Zap, TrendingUp, ShieldCheck } from 'lucide-react';
+import { Calculator, ShieldCheck } from 'lucide-react';
 import { C, FONT, MONO } from '../../constants.js';
 
 export default function PricingCalculator({ onSelectPlan }) {
@@ -57,17 +57,14 @@ export default function PricingCalculator({ onSelectPlan }) {
           <Calculator size={18} />
         </div>
         <div>
-          <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: C.text }}>
+          <h3 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: C.text }}>
             Interactive ROI & Volume Calculator
           </h3>
-          <p style={{ margin: 0, fontSize: 13, color: C.textSecondary }}>
-            Estimate your monthly plan and cost savings based on customer conversation volume
-          </p>
         </div>
       </div>
 
       {/* Slider */}
-      <div style={{ marginBottom: 28, background: '#f8fafc', padding: '18px 20px', borderRadius: 12, border: `1px solid ${C.border}` }}>
+      <div style={{ marginBottom: 24, background: '#f8fafc', padding: '16px 20px', borderRadius: 12, border: `1px solid ${C.border}` }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
           <span style={{ fontSize: 13, fontWeight: 600, color: C.textSecondary }}>
             Monthly Inbound & Outbound WhatsApp Conversations:
@@ -94,7 +91,7 @@ export default function PricingCalculator({ onSelectPlan }) {
       </div>
 
       {/* Metrics Result Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, marginBottom: 24 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 24 }}>
         <div style={{ background: '#f8fafc', padding: '16px', borderRadius: 12, border: `1px solid ${C.border}`, textAlign: 'center' }}>
           <div style={{ fontSize: 12, color: C.textSecondary, fontWeight: 600, marginBottom: 4 }}>Recommended Plan</div>
           <div style={{ fontSize: 17, fontWeight: 700, color: C.text }}>{plan}</div>
@@ -121,7 +118,7 @@ export default function PricingCalculator({ onSelectPlan }) {
       {/* Action Button */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: C.textSecondary }}>
-          <ShieldCheck size={16} color="#16a34a" /> 14-day free trial on all plans · No credit card required
+          <ShieldCheck size={16} color="#16a34a" /> 14-day free trial on all plans
         </div>
         <button
           onClick={() => onSelectPlan && onSelectPlan(recommendedKey)}
@@ -139,7 +136,7 @@ export default function PricingCalculator({ onSelectPlan }) {
             cursor: 'pointer',
           }}
         >
-          Select {plan} <ArrowRight size={15} />
+          Select {plan}
         </button>
       </div>
     </div>

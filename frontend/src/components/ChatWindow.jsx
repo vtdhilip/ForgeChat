@@ -41,7 +41,7 @@ function ForwardModal({ waNumber, message, onClose }) {
       setResult({ ok: true, msg: `Forwarded to ${c.name || c.profile_name || maskPhone(c.contact_number)}` });
       setTimeout(onClose, 900);
     } catch (e) {
-      setResult({ ok: false, msg: /window/i.test(e.message || '') ? 'That contact is outside their 24h window — needs a template.' : 'Failed to forward.' });
+      setResult({ ok: false, msg: /window/i.test(e.message || '') ? 'That contact is outside their 24h window and needs a template.' : 'Failed to forward.' });
     } finally { setSendingTo(null); }
   };
   return (
@@ -990,7 +990,7 @@ export default function ChatWindow({ waNumber, contactNumber, onContactSaved }) 
                 onClick={toggleAgentBot}
                 disabled={agentBusy}
                 title={agentConv.paused
-                  ? 'Bot paused — you have taken over. Click to return this chat to the AI agent.'
+                  ? 'Bot paused (you took over). Click to return this chat to the AI agent.'
                   : `AI agent "${agentConv.agentName || 'bot'}" is handling this chat. Click to take over (pause the bot).`}
                 style={{ ...headerIconBtn, position: 'relative', color: '#fff', opacity: agentBusy ? 0.5 : 1, background: agentConv.paused ? 'transparent' : 'rgba(255,255,255,0.20)' }}>
                 {agentBusy
@@ -1295,11 +1295,11 @@ export default function ChatWindow({ waNumber, contactNumber, onContactSaved }) 
               onChange={e => setComposerText(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
               placeholder={
-                audioBlob ? 'Voice ready — click send' :
+                audioBlob ? 'Voice ready. Click send' :
                 pendingFile ? 'Add a caption above, then click send' :
                 windowStatus?.canSendFreeForm ? 'Type a message…' :
-                windowStatus?.reason ? 'This number isn’t set up to send — see Settings' :
-                'Reply window closed — send a template instead'
+                windowStatus?.reason ? 'This number isn’t set up to send. See Settings' :
+                'Reply window closed. Send a template instead'
               }
               disabled={!windowStatus?.canSendFreeForm || sending || !!pendingFile || !!audioBlob}
               style={{
@@ -1536,12 +1536,12 @@ function LibraryPickerModal({ waNumber, sending, onClose, onSend }) {
   const syncStateFor = (m) => {
     if (!account) return { label: 'Unknown account', kind: 'pending' };
     const s = m.syncs.find(s => Number(s.accountId) === Number(account.id));
-    if (!s) return { label: 'Not synced — will sync on send', kind: 'pending' };
+    if (!s) return { label: 'Not synced (will sync on send)', kind: 'pending' };
     if (s.status === 'synced') {
       const days = s.expiresAt ? Math.round((new Date(s.expiresAt) - Date.now()) / 86400000) : null;
       return { label: days != null ? `Synced · expires in ${days}d` : 'Synced', kind: 'synced' };
     }
-    if (s.status === 'expired') return { label: 'Expired — will re-sync on send', kind: 'expired' };
+    if (s.status === 'expired') return { label: 'Expired (will re-sync on send)', kind: 'expired' };
     if (s.status === 'failed')  return { label: `Failed: ${s.lastError?.slice(0, 60) || 'unknown'}`, kind: 'failed' };
     return { label: s.status, kind: 'pending' };
   };
@@ -1580,7 +1580,7 @@ function LibraryPickerModal({ waNumber, sending, onClose, onSend }) {
             <div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>Send from Media Library</div>
             <div style={{ fontSize: 12, color: C.textSecondary, marginTop: 2 }}>
               {account
-                ? <>Sending as <strong><MaskedNumber number={account.displayPhoneNumber} /></strong> — items synced for this WABA send immediately, others auto-sync first.</>
+                ? <>Sending as <strong><MaskedNumber number={account.displayPhoneNumber} /></strong>. Items synced for this WABA send immediately; others auto-sync first.</>
                 : 'Resolving WABA…'}
             </div>
           </div>

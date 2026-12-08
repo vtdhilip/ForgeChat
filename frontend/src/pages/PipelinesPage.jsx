@@ -102,8 +102,8 @@ export default function PipelinesPage({ user }) {
     <div style={{ padding: 24, fontFamily: FONT, minHeight: '100%' }}>
       <style>{`@keyframes spin { to { transform: rotate(360deg); } } .spin { animation: spin 1s linear infinite; }`}</style>
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 18, flexWrap: 'wrap' }}>
-        <h1 style={{ fontSize: 22, fontWeight: 800, color: C.text, margin: 0 }}>Pipelines</h1>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16, flexWrap: 'wrap' }}>
+        <h1 style={{ fontSize: 22, fontWeight: 600, color: C.text, margin: 0 }}>Pipelines</h1>
 
         {/* Pipeline selector */}
         {selected && (
@@ -281,7 +281,7 @@ function KpiTile({ Icon, label, value }) {
         <Icon size={13} />
         <span style={{ fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</span>
       </div>
-      <div style={{ fontSize: 22, fontWeight: 800, color: C.text }}>{value}</div>
+      <div style={{ fontSize: 22, fontWeight: 600, color: C.text }}>{value}</div>
     </div>
   );
 }

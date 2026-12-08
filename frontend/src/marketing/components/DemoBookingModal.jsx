@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X, CheckCircle2, Calendar, Sparkles } from 'lucide-react';
+import { X, CheckCircle2, Calendar } from 'lucide-react';
 import { C, FONT } from '../../constants.js';
 
 export default function DemoBookingModal({ isOpen, onClose }) {
@@ -52,7 +52,6 @@ export default function DemoBookingModal({ isOpen, onClose }) {
         position: 'fixed',
         inset: 0,
         background: 'rgba(15, 15, 16, 0.7)',
-        backdropFilter: 'blur(6px)',
         zIndex: 9999,
         display: 'flex',
         alignItems: 'center',
@@ -101,12 +100,9 @@ export default function DemoBookingModal({ isOpen, onClose }) {
               <Calendar size={18} />
             </div>
             <div>
-              <h3 id="demo-modal-title" style={{ margin: 0, fontSize: 18, fontWeight: 700, color: C.text }}>
+              <h3 id="demo-modal-title" style={{ margin: 0, fontSize: 18, fontWeight: 600, color: C.text }}>
                 Schedule a 1-on-1 Product Demo
               </h3>
-              <p style={{ margin: 0, fontSize: 12.5, color: C.textSecondary }}>
-                See how Synaptic Chat automates customer operations on WhatsApp
-              </p>
             </div>
           </div>
           <button
@@ -143,8 +139,8 @@ export default function DemoBookingModal({ isOpen, onClose }) {
             >
               <CheckCircle2 size={32} />
             </div>
-            <h4 style={{ fontSize: 20, fontWeight: 700, color: C.text, margin: '0 0 8px' }}>
-              Demo Request Received!
+            <h4 style={{ fontSize: 20, fontWeight: 600, color: C.text, margin: '0 0 8px' }}>
+              Demo request received.
             </h4>
             <p style={{ fontSize: 14, color: C.textSecondary, lineHeight: 1.5, margin: '0 0 24px' }}>
               Thank you, <strong>{form.name}</strong>. Our enterprise solutions specialist will reach out on WhatsApp at <strong>{form.phone}</strong> and via email within 2 business hours.
@@ -356,24 +352,24 @@ export default function DemoBookingModal({ isOpen, onClose }) {
               >
                 Cancel
               </button>
-              <button
-                type="submit"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  padding: '9px 20px',
-                  borderRadius: 8,
-                  border: 'none',
-                  background: C.primary,
-                  color: '#fff',
-                  fontSize: 13,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
-                <Sparkles size={15} /> Request Personalized Demo
-              </button>
+                <button
+                  type="submit"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    padding: '10px 20px',
+                    borderRadius: 8,
+                    border: 'none',
+                    background: C.primary,
+                    color: '#fff',
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Request Personalized Demo
+                </button>
             </div>
           </form>
         )}

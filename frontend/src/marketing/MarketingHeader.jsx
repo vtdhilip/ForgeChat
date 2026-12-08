@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Menu, X, ArrowRight, Shield, Sparkles, LayoutDashboard, ChevronRight } from 'lucide-react';
+import { Menu, X, LayoutDashboard, ChevronRight } from 'lucide-react';
 import { C, FONT } from '../constants.js';
 
 export default function MarketingHeader({ activeRoute, onNavigate, onOpenDemo, user }) {
@@ -24,8 +24,7 @@ export default function MarketingHeader({ activeRoute, onNavigate, onOpenDemo, u
         position: 'sticky',
         top: 0,
         zIndex: 50,
-        background: 'rgba(255, 255, 255, 0.92)',
-        backdropFilter: 'blur(10px)',
+        background: '#ffffff',
         borderBottom: `1px solid ${C.border}`,
         fontFamily: FONT,
       }}
@@ -52,7 +51,7 @@ export default function MarketingHeader({ activeRoute, onNavigate, onOpenDemo, u
             style={{ width: 32, height: 32, objectFit: 'contain' }}
             onError={(e) => { e.currentTarget.style.display = 'none'; }}
           />
-          <span style={{ fontSize: 17, fontWeight: 800, color: C.text, letterSpacing: '-0.02em' }}>
+          <span style={{ fontSize: 17, fontWeight: 600, color: C.text, letterSpacing: '-0.02em' }}>
             Synaptic Chat
           </span>
           <span
@@ -167,7 +166,7 @@ export default function MarketingHeader({ activeRoute, onNavigate, onOpenDemo, u
                 }}
                 className="marketing-desktop-nav"
               >
-                <Sparkles size={14} /> Book Demo
+                Book Demo
               </button>
             </>
           )}
@@ -175,6 +174,7 @@ export default function MarketingHeader({ activeRoute, onNavigate, onOpenDemo, u
           {/* Mobile Menu Hamburger */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             className="marketing-mobile-btn"
             style={{
               border: `1px solid ${C.border}`,
@@ -247,7 +247,7 @@ export default function MarketingHeader({ activeRoute, onNavigate, onOpenDemo, u
                 gap: 8,
               }}
             >
-              <Sparkles size={16} /> Book a Personalized Demo
+              Book a Personalized Demo
             </button>
           )}
         </div>

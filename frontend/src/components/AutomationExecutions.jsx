@@ -464,7 +464,7 @@ function ExecutionListItem({ ex, isSelected, onClick, onCancel, cancelling }) {
         padding: '12px 14px', borderBottom: `1px solid ${C.rowSep}`,
         cursor: 'pointer', background: isSelected ? C.innerBg : 'transparent',
         borderLeft: isSelected ? `3px solid ${meta.color}` : '3px solid transparent',
-        transition: 'all .1s',
+        transition: 'background .1s, border-color .1s',
       }}
       onMouseEnter={e => { if (!isSelected) e.currentTarget.style.background = C.innerBg; }}
       onMouseLeave={e => { if (!isSelected) e.currentTarget.style.background = 'transparent'; }}

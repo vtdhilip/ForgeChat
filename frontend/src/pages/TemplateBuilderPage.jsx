@@ -206,7 +206,7 @@ function Sec({ n, title, note, children }) {
 
 function Toggle({ on, onChange, label, desc }) {
   return (
-    <div onClick={() => onChange(!on)} style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', padding: '10px 14px', background: on ? B.greenBg : B.innerBg, border: `1.5px solid ${on ? B.greenBright + '66' : B.innerBorder}`, borderRadius: 10, transition: 'all .15s' }}>
+    <div onClick={() => onChange(!on)} style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', padding: '10px 14px', background: on ? B.greenBg : B.innerBg, border: `1.5px solid ${on ? B.greenBright + '66' : B.innerBorder}`, borderRadius: 10, transition: 'background .15s, border-color .15s' }}>
       <div style={{ width: 36, height: 20, borderRadius: 99, background: on ? B.greenBright : '#D5D5D0', transition: 'background .2s', position: 'relative', flexShrink: 0 }}>
         <div style={{ position: 'absolute', top: 2, left: on ? 18 : 2, width: 16, height: 16, borderRadius: 99, background: 'var(--c-cardBg)', transition: 'left .2s', boxShadow: '0 1px 3px rgba(0,0,0,.2)' }} />
       </div>
@@ -351,7 +351,7 @@ function ButtonsSection({ buttons, onAdd, onRemove, onUpdate, category, errors }
           <div style={{ position: 'relative' }}>
             <button
               onClick={() => setMenuOpen(!menuOpen)}
-              style={{ padding: '7px 14px', background: 'var(--c-cardBg)', border: '1.5px solid #D5D5D0', borderRadius: 10, fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: FONT, color: '#444', transition: 'all .15s', display: 'flex', alignItems: 'center', gap: 5 }}
+              style={{ padding: '7px 14px', background: 'var(--c-cardBg)', border: '1.5px solid #D5D5D0', borderRadius: 10, fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: FONT, color: '#444', transition: 'background .15s, border-color .15s, color .15s', display: 'flex', alignItems: 'center', gap: 5 }}
               onMouseEnter={e => { e.currentTarget.style.borderColor = B.accent; e.currentTarget.style.color = B.accent; e.currentTarget.style.background = B.accentBg; }}
               onMouseLeave={e => { e.currentTarget.style.borderColor = '#D5D5D0'; e.currentTarget.style.color = '#444'; e.currentTarget.style.background = '#fff'; }}
             >+ Add Button</button>
@@ -943,11 +943,11 @@ function BuilderView({ template, onBack, onSave, readOnly, accounts, onRefresh }
   const inpErrStyle = { ...inpStyle, borderColor: B.red };
   const taStyle = { ...inpStyle, resize: 'vertical', lineHeight: 1.65 };
   const taErrStyle = { ...taStyle, borderColor: B.red };
-  const btnPriStyle = { padding: '10px 22px', background: B.accent, color: '#fff', border: 'none', borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: FONT, transition: 'all .15s', display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' };
-  const btnGhostStyle = { padding: '7px 14px', background: 'var(--c-cardBg)', border: '1.5px solid #D5D5D0', borderRadius: 10, fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: FONT, color: '#444', transition: 'all .15s', display: 'flex', alignItems: 'center', gap: 5 };
-  const hdrTabStyle = { padding: '7px 14px', borderRadius: 99, fontSize: 12, fontWeight: 600, cursor: 'pointer', border: '1.5px solid #D5D5D0', background: 'var(--c-cardBg)', color: '#444', transition: 'all .15s', display: 'flex', alignItems: 'center', gap: 5, fontFamily: FONT };
+  const btnPriStyle = { padding: '10px 22px', background: B.accent, color: '#fff', border: 'none', borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: FONT, transition: 'background .15s, opacity .15s', display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' };
+  const btnGhostStyle = { padding: '7px 14px', background: 'var(--c-cardBg)', border: '1.5px solid #D5D5D0', borderRadius: 10, fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: FONT, color: '#444', transition: 'background .15s, border-color .15s', display: 'flex', alignItems: 'center', gap: 5 };
+  const hdrTabStyle = { padding: '7px 14px', borderRadius: 99, fontSize: 12, fontWeight: 600, cursor: 'pointer', border: '1.5px solid #D5D5D0', background: 'var(--c-cardBg)', color: '#444', transition: 'background .15s, border-color .15s, color .15s', display: 'flex', alignItems: 'center', gap: 5, fontFamily: FONT };
   const hdrTabOnStyle = { ...hdrTabStyle, background: '#111', color: '#fff', borderColor: 'var(--c-text)' };
-  const catCardStyle = { border: '2px solid var(--c-border)', borderRadius: 12, padding: '14px 16px', cursor: 'pointer', background: 'var(--c-cardBg)', transition: 'all .18s', textAlign: 'left', width: '100%', fontFamily: FONT };
+  const catCardStyle = { border: '2px solid var(--c-border)', borderRadius: 12, padding: '14px 16px', cursor: 'pointer', background: 'var(--c-cardBg)', transition: 'border-color .18s, background .18s', textAlign: 'left', width: '100%', fontFamily: FONT };
   const catCardOnStyle = { ...catCardStyle, borderColor: B.accent, background: B.accentBg };
 
   return (
@@ -1070,7 +1070,7 @@ function BuilderView({ template, onBack, onSave, readOnly, accounts, onRefresh }
         {/* Approved-edit warning — appears when editing a live template */}
         {isApprovedEdit && !readOnly && (
           <div style={{ background: '#FFF8E1', border: '1px solid #FFD54F', borderRadius: 10, padding: '10px 14px', marginBottom: 14, fontSize: 12, color: '#7A5500', fontFamily: FONT }}>
-            ⚠ <strong>You're editing a live template.</strong> Saving sends the changes to Meta for re-review (status reverts to SUBMITTED until re-approval, usually within 24h). Name and language are locked.
+            <strong>You're editing a live template.</strong> Saving sends the changes to Meta for re-review (status reverts to SUBMITTED until re-approval, usually within 24h). Name and language are locked.
           </div>
         )}
 
@@ -1078,7 +1078,6 @@ function BuilderView({ template, onBack, onSave, readOnly, accounts, onRefresh }
         {(status === 'SUBMITTED' || status === 'PENDING') && templateId && (
           <div style={{ background: B.greenBg, border: `1px solid ${B.greenBright}44`, borderRadius: 10, padding: '12px 16px', marginBottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
             <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-              <span style={{ fontSize: 18 }}>🎉</span>
               <div>
                 <div style={{ fontSize: 13, fontWeight: 700, color: B.green, fontFamily: FONT }}>Submitted to Meta for review</div>
                 <div style={{ fontSize: 11, color: B.green, opacity: 0.8, fontFamily: FONT }}>
@@ -1107,7 +1106,7 @@ function BuilderView({ template, onBack, onSave, readOnly, accounts, onRefresh }
         )}
         {status === 'APPROVED' && (
           <div style={{ background: B.greenBg, border: `1px solid ${B.greenBright}44`, borderRadius: 10, padding: '12px 16px', marginBottom: 16, fontSize: 13, fontWeight: 700, color: B.green, fontFamily: FONT, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-            <span><CheckCircle2 size={16} style={{ display: 'inline', marginRight: 6, verticalAlign: 'text-bottom' }} /> Template approved by Meta — live and usable.</span>
+            <span><CheckCircle2 size={16} style={{ display: 'inline', marginRight: 6, verticalAlign: 'text-bottom' }} /> Template approved by Meta.</span>
             {template?.quality_score && QUALITY_STYLES[template.quality_score] && (
               <span style={{ fontSize: 11, padding: '3px 10px', borderRadius: 99, background: 'var(--c-cardBg)', color: QUALITY_STYLES[template.quality_score].color, fontWeight: 700 }}>
                 {QUALITY_STYLES[template.quality_score].label}
@@ -1117,15 +1116,15 @@ function BuilderView({ template, onBack, onSave, readOnly, accounts, onRefresh }
         )}
         {status === 'PAUSED' && (
           <div style={{ background: '#FFF3E0', border: '1px solid #FFB74D', borderRadius: 10, padding: '12px 16px', marginBottom: 16 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: '#E65100', fontFamily: FONT }}>⏸ Template paused by Meta</div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: '#E65100', fontFamily: FONT }}>Template paused by Meta</div>
             <div style={{ fontSize: 11, color: '#E65100', marginTop: 4, opacity: 0.85, fontFamily: FONT }}>
-              Quality score dropped — sends are blocked until quality recovers. Reduce send volume and improve recipient engagement, then click Refresh from Meta to re-check.
+              Quality score dropped. Sends are blocked until quality recovers. Reduce send volume and improve recipient engagement, then click Refresh from Meta to re-check.
             </div>
           </div>
         )}
         {status === 'DISABLED' && (
           <div style={{ background: '#EEEDE8', border: '1px solid #aaa', borderRadius: 10, padding: '12px 16px', marginBottom: 16, fontSize: 13, fontWeight: 700, color: '#444', fontFamily: FONT }}>
-            🚫 Template disabled by Meta — cannot be sent. Duplicate and resubmit with revised content.
+            Template disabled by Meta and cannot be sent. Duplicate and resubmit with revised content.
           </div>
         )}
         {status === 'REJECTED' && (
@@ -1141,7 +1140,7 @@ function BuilderView({ template, onBack, onSave, readOnly, accounts, onRefresh }
         {/* Category auto-change banner */}
         {template?.previous_category && template.previous_category !== category && (
           <div style={{ background: '#FFF3E0', border: '1px solid #FFB74D', borderRadius: 10, padding: '10px 16px', marginBottom: 16, fontSize: 12, color: '#E65100', fontFamily: FONT }}>
-            ℹ Meta reclassified this template from <strong>{template.previous_category}</strong> → <strong>{category}</strong>.
+            Meta reclassified this template from <strong>{template.previous_category}</strong> → <strong>{category}</strong>.
           </div>
         )}
 
@@ -1235,11 +1234,11 @@ function BuilderView({ template, onBack, onSave, readOnly, accounts, onRefresh }
               {headerType === 'TEXT' && (
                 <div>
                   <Lbl>Header Text</Lbl>
-                  <input style={showErrors && (errors.headerVars || errors.headerTextLen) ? inpErrStyle : inpStyle} placeholder="e.g. Your Order is Confirmed! 🎉" value={headerText} onChange={e => setHeaderText(e.target.value)} maxLength={60} readOnly={readOnly} />
+                  <input style={showErrors && (errors.headerVars || errors.headerTextLen) ? inpErrStyle : inpStyle} placeholder="e.g. Your Order is Confirmed" value={headerText} onChange={e => setHeaderText(e.target.value)} maxLength={60} readOnly={readOnly} />
                   {showErrors && errors.headerVars && <Hint error>{errors.headerVars}</Hint>}
                   {showErrors && errors.headerTextLen && <Hint error>{errors.headerTextLen}</Hint>}
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-                    <Hint>Max 1 variable — <code style={{ background: B.accentBg, padding: '1px 5px', borderRadius: 4, fontSize: 11, color: B.accentDark }}>{'{{1}}'}</code></Hint>
+                    <Hint>Max 1 variable: <code style={{ background: B.accentBg, padding: '1px 5px', borderRadius: 4, fontSize: 11, color: B.accentDark }}>{'{{1}}'}</code></Hint>
                     <span style={{ fontSize: 11, color: B.t7, fontFamily: "'DM Mono', monospace" }}>{headerText.length}/60</span>
                   </div>
                   {hdrVars.length > 0 && (
@@ -1354,7 +1353,7 @@ function BuilderView({ template, onBack, onSave, readOnly, accounts, onRefresh }
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                 <div style={{ display: 'flex', gap: 5 }}>
                   {[['*', 'B', { fontWeight: 700 }], ['_', 'I', { fontStyle: 'italic' }], ['~', 'S', { textDecoration: 'line-through' }]].map(([w, l, s]) => (
-                    <button key={w} style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid #D5D5D0', borderRadius: 8, background: 'var(--c-cardBg)', cursor: 'pointer', fontSize: 12, fontWeight: 700, color: '#444', fontFamily: FONT, transition: 'all .15s', ...s }} onClick={() => !readOnly && wrapFmt(w)} disabled={readOnly}>{l}</button>
+                    <button key={w} style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid #D5D5D0', borderRadius: 8, background: 'var(--c-cardBg)', cursor: 'pointer', fontSize: 12, fontWeight: 700, color: '#444', fontFamily: FONT, transition: 'background .15s, border-color .15s', ...s }} onClick={() => !readOnly && wrapFmt(w)} disabled={readOnly}>{l}</button>
                   ))}
                 </div>
                 {!readOnly && (
@@ -1364,7 +1363,7 @@ function BuilderView({ template, onBack, onSave, readOnly, accounts, onRefresh }
                 )}
               </div>
               <textarea ref={bodyRef} style={showErrors && errors.body ? taErrStyle : taStyle} rows={5}
-                placeholder={isAuth ? '{{1}} is your verification code.' : 'Hello {{1}}, your order {{2}} has been confirmed!\n\nYour delivery is expected by {{3}}. 🎉'}
+                placeholder={isAuth ? '{{1}} is your verification code.' : 'Hello {{1}}, your order {{2}} has been confirmed.\n\nYour delivery is expected by {{3}}.'}
                 value={body} onChange={e => setBody(e.target.value)} maxLength={1024} readOnly={readOnly} />
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 5 }}>
                 {showErrors && errors.body ? <Hint error>{errors.body}</Hint> : <Hint>*bold* · _italic_ · ~strikethrough~ · {'{{1}}'} variables</Hint>}
@@ -1394,7 +1393,7 @@ function BuilderView({ template, onBack, onSave, readOnly, accounts, onRefresh }
               {bodyVars.length > 0 && (
                 <div style={{ marginTop: 14, padding: '12px 14px', background: B.sectionBg, border: `1px solid ${showErrors && errors.bodySamples ? B.red + '55' : B.sectionBorder}`, borderRadius: 10 }}>
                   <div style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '.1em', color: '#888', fontWeight: 700, marginBottom: 6, fontFamily: FONT }}>Sample Values for Variables</div>
-                  <div style={{ fontSize: 11, color: B.t6, marginBottom: 10, fontFamily: FONT }}>Required by Meta — realistic examples for each placeholder.</div>
+                  <div style={{ fontSize: 11, color: B.t6, marginBottom: 10, fontFamily: FONT }}>Required by Meta. Provide realistic examples for each placeholder.</div>
                   {showErrors && errors.bodySamples && <Hint error style={{ marginBottom: 8 }}>{errors.bodySamples}</Hint>}
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                     {bodyVars.map(v => (
@@ -1437,7 +1436,7 @@ function BuilderView({ template, onBack, onSave, readOnly, accounts, onRefresh }
                 <div style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '.1em', color: '#888', fontWeight: 700, marginBottom: 14, fontFamily: FONT }}>Submit for Meta Approval</div>
                 {showErrors && errCount > 0 && (
                   <div style={{ background: B.redBg, border: `1px solid ${B.red}33`, borderRadius: 10, padding: '12px 14px', marginBottom: 14 }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: B.red, marginBottom: 8, fontFamily: FONT }}>⚠ {errCount} issue{errCount > 1 ? 's' : ''} to fix before submitting:</div>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: B.red, marginBottom: 8, fontFamily: FONT }}>{errCount} issue{errCount > 1 ? 's' : ''} to fix before submitting:</div>
                     {Object.entries(errors).map(([k, msg]) => (
                       <div key={k} style={{ display: 'flex', alignItems: 'flex-start', gap: 6, padding: '4px 0', borderBottom: `1px solid ${B.red}22` }}>
                         <span style={{ color: B.red, flexShrink: 0 }}>·</span>

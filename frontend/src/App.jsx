@@ -236,14 +236,14 @@ export default function App() {
           fontSize: 12, fontWeight: 500
         }}>
           <div>
-            Active Workspace: <strong>{user.activeOrg.name}</strong> ({user.activeOrg.slug}) — Plan: <strong>{user.activeOrg.plan?.toUpperCase()}</strong>
+            Active Workspace: <strong>{user.activeOrg.name}</strong> ({user.activeOrg.slug}) · Plan: <strong>{user.activeOrg.plan?.toUpperCase()}</strong>
           </div>
           <div style={{ display: 'flex', gap: 12 }}>
             <span
               onClick={() => setPage('super-admin')}
               style={{ cursor: 'pointer', textDecoration: 'underline', fontWeight: 600 }}
             >
-              ⚙ Open Super Admin Switchboard
+              Open Super Admin Switchboard
             </span>
           </div>
         </div>

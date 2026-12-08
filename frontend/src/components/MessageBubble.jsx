@@ -677,7 +677,7 @@ export default function MessageBubble({ message, isOutgoing, senderAvatarUrl, co
         return (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: C.textMuted, fontStyle: 'italic', fontFamily: FONT }}>
             <AlertCircle size={14} style={{ flexShrink: 0 }} />
-            <span>{message.message_body || 'Unsupported message — open WhatsApp to view'}</span>
+            <span>{message.message_body || 'Unsupported message. Open WhatsApp to view.'}</span>
           </div>
         );
 

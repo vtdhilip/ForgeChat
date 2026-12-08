@@ -107,7 +107,7 @@ describe('Synaptic Chat Marketing Pages Suite', () => {
     fireEvent.change(screen.getByPlaceholderText(/\+1 \(555\) 000-0000/i), { target: { value: '+19876543210' } });
 
     fireEvent.click(submitBtn);
-    expect(screen.getByText(/Demo Request Received!/i)).toBeInTheDocument();
+    expect(screen.getByText(/Demo request received/i)).toBeInTheDocument();
   });
 
   it('renders MarketingHeader and triggers navigation and demo modal', () => {

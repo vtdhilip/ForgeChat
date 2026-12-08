@@ -123,7 +123,7 @@ const Btn = ({ kind="ghost", icon, children, onClick, style, size="md", title, .
     soft:   { background:C.brandBg, color:C.brandDark, border:"1px solid transparent" },
     danger: { background:"#fff", color:C.redDark, border:`1.5px solid ${C.redBg}` },
   }[kind];
-  return <button onClick={onClick} title={title} style={{ fontFamily:"'DM Sans'", fontSize:fs, fontWeight:600, borderRadius:10, padding:pad, cursor:"pointer", display:"inline-flex", alignItems:"center", gap:7, whiteSpace:"nowrap", transition:"all .14s", lineHeight:1, ...v, ...style }} {...rest}>{icon}{children}</button>;
+  return <button onClick={onClick} title={title} style={{ fontFamily:"'DM Sans'", fontSize:fs, fontWeight:600, borderRadius:10, padding:pad, cursor:"pointer", display:"inline-flex", alignItems:"center", gap:7, whiteSpace:"nowrap", transition:"background .14s, border-color .14s, color .14s, opacity .14s", lineHeight:1, ...v, ...style }} {...rest}>{icon}{children}</button>;
 };
 
 const IconBtn = ({ children, onClick, title, danger, style }) => (
@@ -302,7 +302,7 @@ const VarPickerButton = ({ onInsert, style }) => {
           )}
           {customVars.length === 0 && (
             <div style={{ padding:"8px 11px", fontSize:10, color:C.text5, fontStyle:"italic", borderTop:`1px solid ${C.cardBorder}` }}>
-              No custom fields yet — add them in Admin Settings → Fields.
+              No custom fields yet. Add them in Admin Settings → Fields.
             </div>
           )}
         </div>
@@ -771,7 +771,7 @@ const FlowNode = ({ n, selected, onSelect, onStartDrag, onStartConnect, whatsapp
           data-handle="input"
           data-node-id={n.id}
           onMouseDown={(e) => e.stopPropagation()}
-          title="Inbound connection target — drag an output handle here to connect"
+          title="Inbound connection target. Drag an output handle here to connect."
           style={{ position:"absolute", top:-9, left:"50%", transform:"translateX(-50%)", display:"flex", alignItems:"center", justifyContent:"center", width:30, height:16, borderRadius:"8px 8px 4px 4px", background:"#fff", border:`1.5px solid ${t.accent}`, borderBottomWidth:0, color:t.accent, fontSize:11, fontWeight:700, lineHeight:1, boxShadow:"0 1px 3px rgba(0,0,0,.10)", zIndex:5, cursor:"crosshair", fontFamily:"'DM Sans'" }}
         >
           <svg width="11" height="9" viewBox="0 0 11 9" style={{ display:"block" }}>
@@ -887,7 +887,7 @@ const Connectors = ({ nodes, edges, ghost }) => {
 
 const EdgePlus = ({ x, y, onClick, withConnector=false }) => (
   <div data-testid={withConnector ? "append-plus" : "edge-plus"} onClick={onClick} onMouseDown={(e)=>e.stopPropagation()} style={{ position:"absolute", left:x, top:y, transform:"translate(-50%,-50%)", zIndex:8, cursor:"pointer" }}>
-    <div style={{ width:26, height:26, borderRadius:"50%", background:"#fff", border:`1.5px solid ${C.red}`, color:C.red, display:"flex", alignItems:"center", justifyContent:"center", fontSize:16, fontWeight:700, boxShadow:"0 2px 6px rgba(0,0,0,.12)", transition:"all .15s", lineHeight:1 }}>
+    <div style={{ width:26, height:26, borderRadius:"50%", background:"#fff", border:`1.5px solid ${C.red}`, color:C.red, display:"flex", alignItems:"center", justifyContent:"center", fontSize:16, fontWeight:700, boxShadow:"0 2px 6px rgba(0,0,0,.12)", transition:"background .15s, border-color .15s", lineHeight:1 }}>
       {IC.plus(14)}
     </div>
     {withConnector && (
@@ -898,7 +898,7 @@ const EdgePlus = ({ x, y, onClick, withConnector=false }) => (
 
 const EdgeDelete = ({ x, y, onClick }) => (
   <div onClick={onClick} style={{ position:"absolute", left:x, top:y, transform:"translate(-50%,-50%)", zIndex:8, cursor:"pointer" }}>
-    <div style={{ width:20, height:20, borderRadius:"50%", background:C.redBg, border:`1.5px solid ${C.red}`, color:C.red, display:"flex", alignItems:"center", justifyContent:"center", fontSize:10, fontWeight:700, boxShadow:"0 2px 6px rgba(0,0,0,.12)", transition:"all .15s" }}>
+    <div style={{ width:20, height:20, borderRadius:"50%", background:C.redBg, border:`1.5px solid ${C.red}`, color:C.red, display:"flex", alignItems:"center", justifyContent:"center", fontSize:10, fontWeight:700, boxShadow:"0 2px 6px rgba(0,0,0,.12)", transition:"background .15s, border-color .15s" }}>
       {IC.x(10)}
     </div>
   </div>
@@ -1051,7 +1051,7 @@ const BlockLibrary = ({ onAddBlock }) => {
                     draggable
                     onDragStart={(e)=>{ e.dataTransfer.setData("blockType", JSON.stringify(it)); }}
                     onClick={(e)=>onAddBlock && onAddBlock(it, e)}
-                    style={{ background:"#fff", border:`1px solid ${C.cardBorder}`, borderRadius:8, padding:"7px 9px", margin:"3px 4px", cursor:"pointer", display:"flex", alignItems:"center", gap:8, transition:"all .12s", width:"calc(100% - 8px)", textAlign:"left", fontFamily:"'DM Sans'" }}>
+                    style={{ background:"#fff", border:`1px solid ${C.cardBorder}`, borderRadius:8, padding:"7px 9px", margin:"3px 4px", cursor:"pointer", display:"flex", alignItems:"center", gap:8, transition:"background .12s, border-color .12s", width:"calc(100% - 8px)", textAlign:"left", fontFamily:"'DM Sans'" }}>
                     <div style={{ width:22, height:22, borderRadius:6, background:t.bg, color:t.color, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>{it.icon(13)}</div>
                     <div style={{ flex:1, minWidth:0 }}>
                       <div style={{ fontSize:11, fontWeight:600, color:C.text2, fontFamily:"'DM Sans'" }}>{it.name}</div>
@@ -1407,7 +1407,7 @@ const SettingsPanel = ({ node, nodes=[], edges=[], onUpdateNode=()=>{}, onDelete
 
           <TemplatePreview template={tpl} />
 
-          <Field label="Template body" hint="Read-only — edit in WhatsApp Manager.">
+          <Field label="Template body" hint="Read-only. Edit in WhatsApp Manager.">
             <div style={{ background:C.sectionBg, border:`1px solid ${C.innerBorder}`, borderRadius:10, padding:"10px 12px", fontSize:12, color:C.text2, lineHeight:1.5, fontFamily:"'DM Sans'", whiteSpace:"pre-wrap" }}>
               {tpl.body}
             </div>
@@ -1436,7 +1436,7 @@ const SettingsPanel = ({ node, nodes=[], edges=[], onUpdateNode=()=>{}, onDelete
 
           {templateButtons && templateButtons.length > 0 && (<>
             <Sec style={{ marginBottom:8, marginTop:18 }}>Reply buttons ({templateButtons.length})</Sec>
-            <Alert kind="info" style={{ marginBottom:8 }}>Buttons are defined by the template. The node will sprout one output handle per button — wire each to the next step.</Alert>
+            <Alert kind="info" style={{ marginBottom:8 }}>Buttons are defined by the template. The node sprouts one output handle per button; wire each to the next step.</Alert>
             {templateButtons.map((b, i) => (
               <div key={i} style={{ background:C.sectionBg, border:`1px solid ${C.innerBorder}`, borderRadius:10, padding:"10px 11px", marginBottom:6, display:"flex", alignItems:"center", gap:9 }}>
                 <div style={{ width:22, height:22, borderRadius:5, background:"#fff", border:`1px solid ${C.cardBorder}`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:11, fontFamily:"'DM Mono'", fontWeight:700, color:C.text3, flexShrink:0 }}>{i+1}</div>
@@ -1451,7 +1451,7 @@ const SettingsPanel = ({ node, nodes=[], edges=[], onUpdateNode=()=>{}, onDelete
           </Alert>
           {tpl.category === "Marketing" && (
             <Alert kind="warn" style={{ marginTop:8 }}>
-              <strong>Marketing template — pacing applies.</strong> Meta tests new campaigns on a small subset of recipients first (~1,000). Only after quality signals look good does it roll out fully. Plan extra time for your first send.
+              <strong>Marketing template (pacing applies).</strong> Meta tests new campaigns on a small subset of recipients first (~1,000). Only after quality signals look good does it roll out fully. Plan extra time for your first send.
             </Alert>
           )}
           {tpl.category === "Authentication" && (
@@ -1564,8 +1564,8 @@ const SettingsPanel = ({ node, nodes=[], edges=[], onUpdateNode=()=>{}, onDelete
 
       <Alert kind={(matchedFirst && notMatchedFirst) ? "info" : "warn"}>
         {(matchedFirst && notMatchedFirst)
-          ? "Both branches are connected — contacts flow down Matched or Not-matched."
-          : "Only one branch is connected. Contacts on the other path stop here — connect both the Matched and Not-matched branches for a complete flow."}
+          ? "Both branches are connected. Contacts flow down Matched or Not-matched."
+          : "Only one branch is connected. Contacts on the other path stop here; connect both Matched and Not-matched branches for a complete flow."}
       </Alert>
 
       <Sec style={{ marginTop:18, marginBottom:8 }}>Quick presets</Sec>
@@ -2045,7 +2045,7 @@ const SettingsPanel = ({ node, nodes=[], edges=[], onUpdateNode=()=>{}, onDelete
         icon: IC.qr, color: "#6A3FAF", bg: "#E8E0F8", border: "#B5A4DD",
         source: "wa", sourceLabel: "WhatsApp inbound message webhook",
         title: "QR code scan",
-        body: "Technically identical to a click-to-chat link — the QR encodes a wa.me URL with a pre-filled message that identifies the scan source. WhatsApp doesn't know it came from a QR; Synaptic Chat attributes it via the pre-filled text."
+        body: "Technically identical to a click-to-chat link: the QR encodes a wa.me URL with a pre-filled message that identifies the scan source. WhatsApp doesn't know it came from a QR; Synaptic Chat attributes it via the pre-filled text."
       },
       newContact: {
         icon: IC.user, color: C.purpleDark, bg: C.purpleBg, border: "#C7C2F4",
@@ -2057,25 +2057,25 @@ const SettingsPanel = ({ node, nodes=[], edges=[], onUpdateNode=()=>{}, onDelete
         icon: IC.msg, color: C.blue, bg: C.blueBg, border: "#90CAF9",
         source: "wa", sourceLabel: "WhatsApp inbound message webhook",
         title: "Any inbound message",
-        body: "Fires on every inbound WhatsApp message from any contact — a catch-all entry point. Use sparingly; combine with filters so it doesn't override more specific triggers like Keyword or Tag Applied."
+        body: "Fires on every inbound WhatsApp message from any contact (a catch-all entry point). Use sparingly; combine with filters so it doesn't override more specific triggers like Keyword or Tag Applied."
       },
       tagApplied: {
         icon: IC.tag, color: "#5B5851", bg: "#F1F0EB", border: "#D9D6CE",
         source: "bsp", sourceLabel: "Workspace event · not a WhatsApp API event",
         title: "Tag applied to contact",
-        body: "Fires the moment a specific tag is added to a contact — by another flow, manual tagging in the inbox, or an import. This is a workspace-level event, not something WhatsApp itself emits."
+        body: "Fires the moment a specific tag is added to a contact by another flow, manual tagging in the inbox, or an import. This is a workspace-level event, not something WhatsApp itself emits."
       },
       webhook: {
         icon: IC.api, color: C.navy, bg: C.navyBg, border: "#9FAFD0",
         source: "bsp", sourceLabel: "External HTTP webhook · not a WhatsApp API event",
         title: "Incoming webhook",
-        body: "Starts when an external service sends an HTTP POST to this flow's unique webhook URL. Each field in the request body becomes a variable downstream. Connect Razorpay, Stripe, Google Forms, Make.com, Zapier — anything that can fire a webhook."
+        body: "Starts when an external service sends an HTTP POST to this flow's unique webhook URL. Each field in the request body becomes a variable downstream. Connect Razorpay, Stripe, Google Forms, Make.com, Zapier, or anything that can fire a webhook."
       },
       apiEvent: {
         icon: IC.api, color: "#4A2D7A", bg: "#E8E0F8", border: "#B5A4DD",
         source: "bsp", sourceLabel: "Integrated app event · not a WhatsApp API event",
         title: "Integrated app event",
-        body: "Starts on a typed event from an integrated app — Razorpay payment success, Calendly booking confirmed, Google Form submission, etc. Filter to just the events you care about."
+        body: "Starts on a typed event from an integrated app: Razorpay payment success, Calendly booking confirmed, Google Form submission, etc. Filter to just the events you care about."
       },
     };
     const ex = TRIGGER_EXPLAIN[tk] || TRIGGER_EXPLAIN.keyword;
@@ -2276,7 +2276,7 @@ const SettingsPanel = ({ node, nodes=[], edges=[], onUpdateNode=()=>{}, onDelete
             {tagNames.map(tg => <option key={tg} value={tg}>{tg}</option>)}
           </Select>
         </Field>
-        <Alert kind="warn">This is a catch-all trigger — keep it as a low-priority fallback. More specific triggers (Keyword, Tag Applied) should take precedence.</Alert>
+        <Alert kind="warn">This is a catch-all trigger. Keep it as a low-priority fallback; more specific triggers (Keyword, Tag Applied) should take precedence.</Alert>
       </>);
     }
 
@@ -2292,7 +2292,7 @@ const SettingsPanel = ({ node, nodes=[], edges=[], onUpdateNode=()=>{}, onDelete
             <option value="">— Select a tag —</option>
             {tagNames.map(tg => <option key={tg} value={tg}>{tg}</option>)}
           </Select>
-          {!tagOk && <div style={{ fontSize:10, color:C.red, marginTop:5, fontWeight:600 }}>Pick a tag — this trigger needs to know which one to watch</div>}
+          {!tagOk && <div style={{ fontSize:10, color:C.red, marginTop:5, fontWeight:600 }}>Pick a tag so this trigger knows which one to watch</div>}
         </Field>
         <Field label="Trigger when tag is">
           <div style={{ display:"flex", gap:6 }}>
@@ -2334,7 +2334,7 @@ const SettingsPanel = ({ node, nodes=[], edges=[], onUpdateNode=()=>{}, onDelete
             onChange={(e)=>onUpdateNode(node.id, { samplePayload: e.target.value })}
             style={{ fontFamily:"'DM Mono'", fontSize:11 }}
           />
-          <div style={{ fontSize:10, color:C.text5, marginTop:5, fontWeight:500 }}>Each top-level field becomes a variable downstream — e.g. <code style={{ background:C.sectionBg, padding:"1px 4px", borderRadius:3, fontFamily:"'DM Mono'", fontWeight:600 }}>{`{{contact_name}}`}</code></div>
+          <div style={{ fontSize:10, color:C.text5, marginTop:5, fontWeight:500 }}>Each top-level field becomes a variable downstream, e.g. <code style={{ background:C.sectionBg, padding:"1px 4px", borderRadius:3, fontFamily:"'DM Mono'", fontWeight:600 }}>{`{{contact_name}}`}</code></div>
         </Field>
         <Alert kind="info">Test the webhook in the simulator with a sample payload, or POST to the URL above from cURL/Postman.</Alert>
       </>);
@@ -2448,7 +2448,7 @@ const SettingsPanel = ({ node, nodes=[], edges=[], onUpdateNode=()=>{}, onDelete
             label="Listen on WhatsApp accounts"
             hint={selected.length === 0
               ? "Empty = fire when the message arrives on ANY of your WhatsApp numbers."
-              : `${selected.length} account${selected.length === 1 ? '' : 's'} selected — trigger only fires for inbound messages on these.`}
+              : `${selected.length} account${selected.length === 1 ? '' : 's'} selected. Trigger only fires for inbound messages on these.`}
           >
             {all.length === 0 ? (
               <div style={{ background:C.sectionBg, border:`1px dashed ${C.cardBorder}`, borderRadius:8, padding:"10px 12px", fontSize:11, color:C.muted, fontStyle:"italic" }}>
@@ -2535,7 +2535,7 @@ const SettingsPanel = ({ node, nodes=[], edges=[], onUpdateNode=()=>{}, onDelete
           placeholder="Set a goal for the conversation"
           style={{ borderColor: goalOk ? C.inputBorder : C.red }}
         />
-        {!goalOk && <div style={{ fontSize:10, color:C.red, marginTop:5, fontWeight:600 }}>Goal is required — tell the AI what it should do at this step</div>}
+        {!goalOk && <div style={{ fontSize:10, color:C.red, marginTop:5, fontWeight:600 }}>Goal is required. Tell the AI what it should do at this step</div>}
       </Field>
 
       <Field label="Give AI context" hint="Share all the info AI needs (catalog, hours, pricing, FAQs).">
@@ -2575,7 +2575,7 @@ const SettingsPanel = ({ node, nodes=[], edges=[], onUpdateNode=()=>{}, onDelete
               <option key={t.id} value={t.id}>{t.name} · {t.category}</option>
             ))}
           </Select>
-          {!fallbackTemplateId && <div style={{ fontSize:10, color:C.red, marginTop:5, fontWeight:600 }}>Pick a fallback template — required for outside-window scenarios</div>}
+          {!fallbackTemplateId && <div style={{ fontSize:10, color:C.red, marginTop:5, fontWeight:600 }}>Pick a fallback template (required for outside-window scenarios)</div>}
         </Field>
       )}
 
@@ -3101,7 +3101,7 @@ const BuilderToolbar = ({ automationName, status, onBack, onSave, isDirty, savin
                 background: isActive ? '#fff' : 'transparent',
                 color: isActive ? C.text1 : C.text5,
                 boxShadow: isActive ? '0 1px 3px rgba(0,0,0,.08)' : 'none',
-                transition: 'all .15s',
+                transition: 'background .15s, color .15s',
               }}
             >
               {tab.label}
@@ -3262,7 +3262,7 @@ const PhonePreview = ({ onClose, nodes = [], edges = [], templates = [], teamMem
       }
     } else if (node.type === "condition") {
       const branch = (node.matchMode === "random") ? (Math.random() < 0.5 ? "yes" : "no") : "yes";
-      setConv(c => [...c, { from:"system", text:`[Condition] ${node.title || "Condition"} — ${branch === "yes" ? "Matched" : "Not-matched"} branch`, time: now() }]);
+      setConv(c => [...c, { from:"system", text:`[Condition] ${node.title || "Condition"}: ${branch === "yes" ? "Matched" : "Not-matched"} branch`, time: now() }]);
       const next = resolveNext(node.id, branch);
       next ? sched(() => playNode(next, runId), 650) : setEnded(true);
     } else if (node.type === "action") {
@@ -3282,7 +3282,7 @@ const PhonePreview = ({ onClose, nodes = [], edges = [], templates = [], teamMem
     } else if (node.type === "handoff") {
       const member = teamMembers.find(m => (node.assigned || []).includes(m.id));
       setConv(c => [...c, { from:"system", text:`[Handoff] Assigned to ${member?.name || "team member"} · ${node.priority || "high"} priority · ${node.slaValue || 15} ${node.slaUnit || "minutes"} SLA`, time: now() }]);
-      setConv(c => [...c, { from:"system", text:"Bot has paused — a live agent will continue.", time: now() }]);
+      setConv(c => [...c, { from:"system", text:"Bot has paused. A live agent will continue.", time: now() }]);
       setEnded(true);
     } else if (node.type === "subflow") {
       const flow = otherAutomations.find(f => f.id === node.flowId);
@@ -3298,7 +3298,7 @@ const PhonePreview = ({ onClose, nodes = [], edges = [], templates = [], teamMem
       const next = resolveNext(node.id);
       next ? sched(() => playNode(next, runId), 400) : setEnded(true);
     } else {
-      setConv(c => [...c, { from:"system", text:`(${node.type} node — no preview)`, time: now() }]);
+      setConv(c => [...c, { from:"system", text:`(${node.type} node: no preview)`, time: now() }]);
       const next = resolveNext(node.id);
       next ? sched(() => playNode(next, runId), 500) : setEnded(true);
     }
@@ -3447,7 +3447,7 @@ const PhonePreview = ({ onClose, nodes = [], edges = [], templates = [], teamMem
               <div style={{ background:"#075E54", paddingTop:50, paddingBottom:8, paddingLeft:12, paddingRight:12, color:"#fff", fontFamily:"-apple-system, 'SF Pro Display', system-ui, sans-serif", flexShrink:0, position:"relative", zIndex:1 }}>
                 <div style={{ display:"flex", alignItems:"center", gap:8 }}>
                   <span style={{ color:"#fff", fontSize:20, lineHeight:1, opacity:.9, marginRight:-2 }}>‹</span>
-                  <div style={{ width:30, height:30, borderRadius:"50%", background:`linear-gradient(135deg,${C.brandBright},${C.brand})`, display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:12, fontWeight:700, flexShrink:0 }}>F</div>
+                  <div style={{ width:30, height:30, borderRadius:"50%", background:C.brand, display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:12, fontWeight:700, flexShrink:0 }}>F</div>
                   <div style={{ flex:1, minWidth:0 }}>
                     <div style={{ fontSize:13, fontWeight:600, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>Synaptic Automation</div>
                     <div style={{ fontSize:10, opacity:.82, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{ended ? "Conversation ended" : waiting ? "Waiting for your reply" : "typing…"}</div>

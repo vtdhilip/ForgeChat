@@ -277,9 +277,8 @@ export default function AgentLivePreview({ agentId, headerTitle, canTest = true 
 
         {messages.length === 0 && !sending && !transcribing && (
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px 16px', textAlign: 'center' }}>
-            <div style={{ fontSize: 26, marginBottom: 6, opacity: 0.4 }}>💬</div>
             <div style={{ fontSize: 10.5, color: '#5b6b73', fontWeight: 500, lineHeight: 1.5, whiteSpace: 'pre-line' }}>
-              {canTest ? 'Send a message or 🎤 voice note\nto chat with this agent live' : 'Save the agent first,\nthen test it here'}
+              {canTest ? 'Send a message or voice note\nto chat with this agent live' : 'Save the agent first,\nthen test it here'}
             </div>
           </div>
         )}

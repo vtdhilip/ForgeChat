@@ -8,7 +8,7 @@ const OPS = [
   { key: 'read',   label: 'Read',   desc: 'Look up existing rows' },
   { key: 'append', label: 'Append', desc: 'Add a new row' },
   { key: 'update', label: 'Update', desc: 'Overwrite a specific range' },
-  { key: 'upsert', label: 'Upsert (recommended for logging)', desc: 'Find a row by a key column (e.g. phone) and update it, or add it if new — no duplicate rows, no column tracking' },
+  { key: 'upsert', label: 'Upsert (recommended for logging)', desc: 'Find a row by a key column (e.g. phone) and update it, or add it if new, with no duplicate rows or column tracking' },
 ];
 
 // Scopes that let us list the account's PRE-EXISTING spreadsheets. Mirrors the
@@ -278,7 +278,7 @@ export default function GoogleSheetsToolConfig({ agentId, existingTool, onCancel
         )}
       </Field>
 
-      <Field label="Allowed operations" hint="What the agent's LLM is allowed to do on this sheet. The model only ever sees the ops you enable here — extra safety on top of any prompt instructions.">
+      <Field label="Allowed operations" hint="What the agent's LLM is allowed to do on this sheet. The model only sees the ops you enable here.">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {OPS.map(o => (
             <label key={o.key} style={{
@@ -334,8 +334,8 @@ function ReconnectCard({ account, onReconnect, reconnecting }) {
       </div>
       <div style={{ fontSize: 12, color: C.textSecondary, lineHeight: 1.55, marginBottom: 12 }}>
         <strong>{account?.accountLabel || 'This account'}</strong> was connected without permission to read your
-        Google Drive, so your existing sheets don’t show up here. Reconnect it to grant read-only Drive access —
-        the same account is updated in place, so this agent’s other tools keep working.
+        Google Drive, so your existing sheets don’t show up here. Reconnect it to grant read-only Drive access.
+        The same account is updated in place, so this agent’s other tools keep working.
       </div>
       <button
         type="button"

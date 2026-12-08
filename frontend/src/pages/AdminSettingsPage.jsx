@@ -1104,7 +1104,7 @@ function FieldsTab({ fields, onRefresh }) {
         <div>
           <h1 style={{ fontSize: 22, fontWeight: 700, color: C.text, margin: 0, letterSpacing: '-.02em', fontFamily: FONT }}>Fields</h1>
           <p style={{ fontSize: 12, color: C.textMuted, margin: '4px 0 0', fontFamily: FONT }}>
-            Custom fields appear when editing a contact — capture extra details per contact.
+            Custom fields appear when editing a contact to capture extra details per contact.
           </p>
         </div>
         <button onClick={openAdd} style={{
@@ -1460,7 +1460,7 @@ function UsersTab({ currentUser }) {
             </div>
             {!editing && (
               <div style={{ marginBottom: 14 }}>
-                <label style={labelStyle}>Password <span style={{ fontWeight: 400, textTransform: 'none', color: C.textMuted }}>(optional — auto-generated if blank)</span></label>
+                <label style={labelStyle}>Password <span style={{ fontWeight: 400, textTransform: 'none', color: C.textMuted }}>(optional, auto-generated if blank)</span></label>
                 <input value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} placeholder="Leave blank to generate" style={inputStyle} />
               </div>
             )}
@@ -1488,7 +1488,7 @@ function UsersTab({ currentUser }) {
           <div style={{ background: C.cardBg, borderRadius: 14, padding: 24, width: 420, boxShadow: C.shadowLg }}>
             <div style={{ fontSize: 16, fontWeight: 700, color: C.text, marginBottom: 6 }}>User credentials</div>
             <div style={{ fontSize: 13, color: C.textSecondary, marginBottom: 16 }}>
-              Share these with the user now — the password won’t be shown again.
+              Share these with the user now; the password won’t be shown again.
             </div>
             <div style={{ background: 'var(--c-hover)', borderRadius: 10, padding: 14, marginBottom: 18, fontFamily: MONO, fontSize: 13 }}>
               <div style={{ marginBottom: 8 }}><span style={{ color: C.textMuted }}>Username:</span> <strong>{cred.username}</strong></div>
@@ -1518,7 +1518,7 @@ const MCP_CAPABILITIES = [
   { key: 'discovery', label: 'Discovery / read', desc: 'List WhatsApp numbers, models, spreadsheets, tabs, media, templates, and existing agents.' },
   { key: 'create_agent', label: 'Create agents', desc: 'Create new AI agents.' },
   { key: 'update_agent', label: 'Update agents', desc: 'Edit existing agents (name, prompt, model, trigger, etc.).' },
-  { key: 'manage_tools', label: 'Configure tools', desc: 'Add or edit agent tools — Google Sheets and HTTP request (external API/device).' },
+  { key: 'manage_tools', label: 'Configure tools', desc: 'Add or edit agent tools: Google Sheets and HTTP request (external API/device).' },
   { key: 'delete', label: 'Delete', desc: 'Delete agents and remove tools.' },
 ];
 
@@ -1668,7 +1668,7 @@ function McpToolsTab() {
       </div>
       <p style={{ fontSize: 13, color: C.textSecondary, margin: '0 0 22px', lineHeight: 1.6, maxWidth: 720 }}>
         Let an external MCP server (e.g. Claude Desktop) build and manage your AI agents over a secure API key.
-        Turn capabilities on or off here — changes apply instantly to every connected client.
+        Turn capabilities on or off here; changes apply instantly to every connected client.
       </p>
 
       {/* Two-column layout: access + capabilities on the left, keys + install on the right.
@@ -1811,11 +1811,11 @@ function McpToolsTab() {
         {showInstall && (
           <div style={{ marginTop: 16 }}>
             {/* Remote (recommended) */}
-            <div style={{ fontSize: 13.5, fontWeight: 700, color: C.text, margin: '0 0 6px' }}>Option 1 — Remote URL (recommended, any device)</div>
+            <div style={{ fontSize: 13.5, fontWeight: 700, color: C.text, margin: '0 0 6px' }}>Option 1: Remote URL (recommended, any device)</div>
             <ol style={{ fontSize: 13, color: C.text, lineHeight: 1.8, paddingLeft: 18, margin: '0 0 10px' }}>
               <li>Enable the master switch + capabilities above, then <b>Generate a key</b> (the key-created popup shows a ready-to-paste URL).</li>
               <li>In Claude (web/desktop/mobile) → <b>Settings → Connectors → Add custom connector</b>, paste the URL below with your key appended.</li>
-              <li>Say <i>“create a Synaptic Chat agent”</i> — it asks the setup questions.</li>
+              <li>Say <i>“create a Synaptic Chat agent”</i> and answer the setup questions.</li>
             </ol>
             {install?.remoteUrl && (
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18, gap: 8 }}>
@@ -1831,7 +1831,7 @@ function McpToolsTab() {
             )}
 
             {/* Local (stdio) */}
-            <div style={{ fontSize: 13.5, fontWeight: 700, color: C.text, margin: '0 0 6px' }}>Option 2 — Local server (Claude Desktop config)</div>
+            <div style={{ fontSize: 13.5, fontWeight: 700, color: C.text, margin: '0 0 6px' }}>Option 2: Local server (Claude Desktop config)</div>
             <ol style={{ fontSize: 13, color: C.text, lineHeight: 1.8, paddingLeft: 18, margin: '0 0 16px' }}>
               <li>On the machine running Claude Desktop, install the server: <code style={{ fontFamily: MONO, fontSize: 12 }}>cd {install?.serverPath?.replace('/src/index.js', '') || '/root/synaptic-chat/mcp-server'} && npm install</code></li>
               <li>Open Claude Desktop → <b>Settings → Developer → Edit Config</b> and add the block below (paste your key).</li>
@@ -1869,7 +1869,7 @@ function McpToolsTab() {
               <div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>API key created</div>
             </div>
             <div style={{ fontSize: 13, color: C.textSecondary, marginBottom: 12, lineHeight: 1.6 }}>
-              Copy this key now — it won’t be shown again. Store it in your Claude Desktop config as <code style={{ fontFamily: MONO }}>SYNAPTIC_CHAT_API_KEY</code>.
+              Copy this key now; it won’t be shown again. Store it in your Claude Desktop config as <code style={{ fontFamily: MONO }}>SYNAPTIC_CHAT_API_KEY</code>.
             </div>
             <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
               <code style={{ flex: 1, ...codeBox, whiteSpace: 'nowrap', overflowX: 'auto', padding: '12px 14px' }}>{freshKey.key}</code>
@@ -1882,7 +1882,7 @@ function McpToolsTab() {
               </button>
             </div>
             <div style={{ fontSize: 12.5, fontWeight: 600, color: C.text, margin: '0 0 6px' }}>
-              Remote connector URL <span style={{ fontWeight: 400, color: C.textSecondary }}>— paste into Claude → Add custom connector (works on web, desktop, mobile)</span>
+              Remote connector URL <span style={{ fontWeight: 400, color: C.textSecondary }}>: paste into Claude → Add custom connector (works on web, desktop, mobile)</span>
             </div>
             <div style={{ display: 'flex', gap: 8, marginBottom: 18 }}>
               <code style={{ flex: 1, ...codeBox, whiteSpace: 'nowrap', overflowX: 'auto', padding: '12px 14px' }}>

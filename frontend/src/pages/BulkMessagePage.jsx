@@ -111,7 +111,7 @@ function BroadcastMessagePreview({ messageType, body, url, mediaLibraryId, capti
           <div style={{ background: '#075E54', paddingTop: 50, paddingBottom: 8, paddingLeft: 12, paddingRight: 12, color: '#fff', fontFamily: "-apple-system, 'SF Pro Display', system-ui, sans-serif", flexShrink: 0, position: 'relative', zIndex: 1 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ color: '#fff', fontSize: 20, lineHeight: 1, opacity: .9, marginRight: -2 }}>‹</span>
-              <div style={{ width: 30, height: 30, borderRadius: '50%', background: 'linear-gradient(135deg,#1D9E75,#0F6E56)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 12, fontWeight: 700, flexShrink: 0 }}>F</div>
+              <div style={{ width: 30, height: 30, borderRadius: '50%', background: '#0F6E56', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 12, fontWeight: 700, flexShrink: 0 }}>F</div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Your Business</div>
                 <div style={{ fontSize: 10, opacity: .82, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>online</div>
@@ -832,9 +832,8 @@ export default function BulkMessagePage({ onNavigate }) {
               ) : broadcasts.length === 0 ? (
                 <tr>
                   <td colSpan={8} style={{ padding: 48, textAlign: 'center' }}>
-                    <div style={{ fontSize: 32, marginBottom: 10 }}>📡</div>
                     <div style={{ fontSize: 14, fontWeight: 600, color: C.text, marginBottom: 4 }}>No broadcasts yet</div>
-                    <div style={{ fontSize: 12, color: C.textMuted }}>Click "New Broadcast" to create your first campaign</div>
+                    <div style={{ fontSize: 12, color: C.textMuted }}>Create a broadcast to send it here.</div>
                   </td>
                 </tr>
               ) : (
@@ -1018,7 +1017,7 @@ export default function BulkMessagePage({ onNavigate }) {
                         {!newBroadcastFrom ? (
                           <div style={{ fontSize: 11, color: C.textMuted, marginTop: 4, fontFamily: FONT }}>Pick a sending number first.</div>
                         ) : !linkedAccount && accountLookupDone ? (
-                          <div style={{ fontSize: 11, color: '#E65100', marginTop: 4, fontFamily: FONT }}>Templates are scoped to a WhatsApp Account — register the number above first.</div>
+                          <div style={{ fontSize: 11, color: '#E65100', marginTop: 4, fontFamily: FONT }}>Templates are scoped to a WhatsApp Account. Register the number above first.</div>
                         ) : eligibleTemplates.length === 0 && linkedAccount ? (
                           <div style={{ fontSize: 11, color: C.textMuted, marginTop: 4, fontFamily: FONT }}>No approved templates for <strong>{linkedAccount.displayName}</strong>. Create one in Template Builder.</div>
                         ) : null}
@@ -1463,7 +1462,6 @@ export default function BulkMessagePage({ onNavigate }) {
 
             {(b.logs || []).length === 0 ? (
               <div style={{ padding: 40, textAlign: 'center' }}>
-                <div style={{ fontSize: 24, marginBottom: 8 }}>📋</div>
                 <div style={{ fontSize: 13, color: C.textMuted }}>No activity yet. Send a test or broadcast to see entries here.</div>
               </div>
             ) : (

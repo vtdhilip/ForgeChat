@@ -71,7 +71,7 @@ export default function Sidebar({ activePage, onPageChange, collapsed, setCollap
                 padding: collapsed ? '11px 0' : '10px 12px',
                 borderRadius: 10,
                 cursor: 'pointer',
-                transition: 'all .15s',
+                transition: 'background .15s, color .15s',
                 marginBottom: 2,
                 background: active ? C.primary : 'transparent',
                 color: active ? '#fff' : '#111',

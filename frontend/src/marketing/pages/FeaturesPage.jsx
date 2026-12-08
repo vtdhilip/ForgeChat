@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   MessageSquare, Bot, KanbanSquare, Megaphone, Zap,
-  CheckCircle2, ArrowRight, ShieldCheck, Sparkles, Database, FileSpreadsheet
+  CheckCircle2
 } from 'lucide-react';
 import { C, FONT, MONO } from '../../constants.js';
 
@@ -19,7 +19,7 @@ export default function FeaturesPage({ onNavigate, onOpenDemo }) {
         'Real-time typing awareness and collision indicators when multiple agents view a chat.',
         'One-click conversation assignment to team members or specific sales queues.',
         'Internal notes visible only to your team, attached directly to the message timeline.',
-        'Pre-approved quick replies and canned responses for lightning-fast replies.',
+        'Pre-approved quick replies and canned responses for faster replies.',
         'Support for rich media: Ogg voice notes (transcoded to MP3 for Safari), images, PDFs, and documents.',
       ],
       previewSnippet: 'Unified Inbox · 12 Agents Active · 0 Collision',
@@ -35,7 +35,7 @@ export default function FeaturesPage({ onNavigate, onOpenDemo }) {
         'Native tool calling: Query live product catalog, calculate order delivery status, or fetch inventory.',
         'Automated Google Sheets sync: Log qualified customer leads in real time.',
         'Intelligent human escalation: Automatically detects frustration or complex inquiries and hands off to human staff.',
-        'Model flexibility: Switch between GPT-4o, Claude 3.5 Sonnet, and local models seamlessly.',
+        'Model flexibility: Switch between GPT-4o, Claude 3.5 Sonnet, and local models.',
       ],
       previewSnippet: 'Agent "Atlas" · Active · 94.2% Resolution Without Human Takeover',
     },
@@ -89,22 +89,19 @@ export default function FeaturesPage({ onNavigate, onOpenDemo }) {
   const current = features[activeTab];
 
   return (
-    <div style={{ fontFamily: FONT, background: C.pageBg, color: C.text, paddingBottom: 80 }}>
+    <div style={{ fontFamily: FONT, background: C.pageBg, color: C.text, paddingBottom: 64 }}>
       {/* Header */}
-      <section style={{ padding: '60px 24px 40px', maxWidth: 1000, margin: '0 auto', textAlign: 'center' }}>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#FEE2E2', color: C.primary, padding: '5px 14px', borderRadius: 20, fontSize: 12, fontWeight: 700, marginBottom: 16 }}>
-          <Sparkles size={14} /> Full Platform Overview
-        </div>
-        <h1 style={{ fontSize: 'clamp(32px, 4.5vw, 48px)', fontWeight: 800, letterSpacing: '-0.02em', margin: '0 0 16px' }}>
+      <section style={{ padding: '64px 24px 40px', maxWidth: 1000, margin: '0 auto', textAlign: 'center' }}>
+        <h1 style={{ fontSize: 'clamp(32px, 4.5vw, 48px)', fontWeight: 600, letterSpacing: '-0.02em', margin: '0 0 16px' }}>
           Engineered for high-volume WhatsApp customer engagement
         </h1>
         <p style={{ fontSize: 16, color: C.textSecondary, lineHeight: 1.6, maxWidth: 620, margin: '0 auto' }}>
-          Explore the tools and capabilities built into Synaptic Chat that empower modern teams to drive revenue and resolve support inquiries automatically.
+          Tools for shared inbox replies, AI agent handoff, pipelines, and broadcasts.
         </p>
       </section>
 
       {/* Tabs Switcher */}
-      <section style={{ maxWidth: 1100, margin: '0 auto 36px', padding: '0 24px' }}>
+      <section style={{ maxWidth: 1100, margin: '0 auto 32px', padding: '0 24px' }}>
         <div
           style={{
             display: 'flex',
@@ -138,11 +135,11 @@ export default function FeaturesPage({ onNavigate, onOpenDemo }) {
                   background: active ? '#ffffff' : 'transparent',
                   color: active ? C.text : C.textSecondary,
                   fontSize: 13.5,
-                  fontWeight: active ? 700 : 500,
+                  fontWeight: active ? 600 : 500,
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
                   boxShadow: active ? C.shadowSm : 'none',
-                  transition: 'all .15s',
+                  transition: 'background .15s, color .15s, border-color .15s',
                 }}
               >
                 <Icon size={16} color={active ? C.primary : C.textMuted} />
@@ -177,13 +174,13 @@ export default function FeaturesPage({ onNavigate, onOpenDemo }) {
                 background: current.bgLight,
                 color: current.color,
                 fontSize: 12,
-                fontWeight: 700,
-                marginBottom: 14,
+                fontWeight: 600,
+                marginBottom: 12,
               }}
             >
               {current.badge}
             </div>
-            <h2 style={{ fontSize: 26, fontWeight: 800, margin: '0 0 14px', lineHeight: 1.25 }}>
+            <h2 style={{ fontSize: 26, fontWeight: 600, margin: '0 0 12px', lineHeight: 1.25 }}>
               {current.title}
             </h2>
             <p style={{ fontSize: 15, color: C.textSecondary, lineHeight: 1.6, margin: '0 0 24px' }}>
@@ -206,7 +203,7 @@ export default function FeaturesPage({ onNavigate, onOpenDemo }) {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 8,
-                  padding: '11px 22px',
+                  padding: '12px 20px',
                   borderRadius: 8,
                   background: C.primary,
                   color: '#fff',
@@ -216,12 +213,12 @@ export default function FeaturesPage({ onNavigate, onOpenDemo }) {
                   cursor: 'pointer',
                 }}
               >
-                Try It Live <ArrowRight size={15} />
+                Try It Live
               </button>
               <button
                 onClick={onOpenDemo}
                 style={{
-                  padding: '11px 20px',
+                  padding: '12px 20px',
                   borderRadius: 8,
                   border: `1px solid ${C.border}`,
                   background: '#fff',
@@ -257,12 +254,10 @@ export default function FeaturesPage({ onNavigate, onOpenDemo }) {
             </div>
 
             <div style={{ fontFamily: MONO, fontSize: 13, lineHeight: 1.7, color: '#E4E4E7' }}>
-              <div style={{ color: '#10B981', marginBottom: 8 }}>✓ Synaptic Engine Ready</div>
               <div style={{ color: '#93C5FD' }}>&gt; Module: {activeTab.toUpperCase()}</div>
               <div style={{ color: '#A1A1AA' }}>&gt; Status: {current.previewSnippet}</div>
               <div style={{ color: '#FCD34D', marginTop: 12 }}>&gt; Handshake: Meta WhatsApp Cloud API (v21.0)</div>
               <div style={{ color: '#E4E4E7' }}>&gt; Encryption: AES-256-GCM Session Tokens</div>
-              <div style={{ color: '#34D399', marginTop: 12 }}>● All systems operational</div>
             </div>
           </div>
         </div>

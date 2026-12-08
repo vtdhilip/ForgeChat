@@ -162,7 +162,6 @@ export default function ChatsPage({ subParts = [], navigate, user }) {
           background: 'var(--c-chatPanel)',
         }}>
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: 48, marginBottom: 16 }}>💬</div>
             <div>Select a contact to view chat</div>
           </div>
         </div>

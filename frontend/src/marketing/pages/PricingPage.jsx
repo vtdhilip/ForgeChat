@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
-  Check, X, Sparkles, HelpCircle, ChevronDown, ChevronUp,
-  ShieldCheck, ArrowRight, Zap
+  Check, ChevronDown, ChevronUp
 } from 'lucide-react';
 import { C, FONT, MONO } from '../../constants.js';
 import PricingCalculator from '../components/PricingCalculator.jsx';
@@ -36,7 +35,7 @@ export default function PricingPage({ onNavigate, onOpenDemo }) {
       badge: 'Most Popular Choice',
       monthlyPrice: 6499,
       annualPrice: 5199,
-      description: 'Empower your sales & support teams with autonomous AI agents, deal pipelines, and advanced automations.',
+      description: 'Includes autonomous AI agents, deal pipelines, and multi-step automations for sales and support teams.',
       features: [
         'Up to 5 Connected WhatsApp Phone Numbers',
         'Up to 15 Team Member Seats',
@@ -104,16 +103,13 @@ export default function PricingPage({ onNavigate, onOpenDemo }) {
   };
 
   return (
-    <div style={{ fontFamily: FONT, background: C.pageBg, color: C.text, paddingBottom: 80 }}>
+    <div style={{ fontFamily: FONT, background: C.pageBg, color: C.text, paddingBottom: 64 }}>
       {/* Header */}
-      <section style={{ padding: '60px 24px 36px', maxWidth: 900, margin: '0 auto', textAlign: 'center' }}>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#FEE2E2', color: C.primary, padding: '5px 14px', borderRadius: 20, fontSize: 12, fontWeight: 700, marginBottom: 16 }}>
-          <Sparkles size={14} /> Transparent & Flexible Plans
-        </div>
-        <h1 style={{ fontSize: 'clamp(32px, 4.5vw, 48px)', fontWeight: 800, letterSpacing: '-0.02em', margin: '0 0 16px' }}>
+      <section style={{ padding: '64px 24px 32px', maxWidth: 900, margin: '0 auto', textAlign: 'center' }}>
+        <h1 style={{ fontSize: 'clamp(32px, 4.5vw, 48px)', fontWeight: 600, letterSpacing: '-0.02em', margin: '0 0 16px' }}>
           Simple pricing designed to scale with your conversation volume
         </h1>
-        <p style={{ fontSize: 16, color: C.textSecondary, lineHeight: 1.6, maxWidth: 580, margin: '0 auto 28px' }}>
+        <p style={{ fontSize: 16, color: C.textSecondary, lineHeight: 1.6, maxWidth: 580, margin: '0 auto 24px' }}>
           Start with a 14-day free trial on any plan. Upgrade as your team and customer conversations grow.
         </p>
 
@@ -156,7 +152,7 @@ export default function PricingPage({ onNavigate, onOpenDemo }) {
       </section>
 
       {/* Pricing Cards Grid */}
-      <section style={{ maxWidth: 1200, margin: '0 auto 60px', padding: '0 24px' }}>
+      <section style={{ maxWidth: 1200, margin: '0 auto 64px', padding: '0 24px' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 24, alignItems: 'stretch' }}>
           {plans.map((p) => {
             const price = billingCycle === 'annual' ? p.annualPrice : p.monthlyPrice;
@@ -167,8 +163,8 @@ export default function PricingPage({ onNavigate, onOpenDemo }) {
                   background: '#ffffff',
                   borderRadius: 20,
                   border: p.popular ? `2px solid ${C.primary}` : `1px solid ${C.border}`,
-                  padding: '36px 30px',
-                  boxShadow: p.popular ? '0 16px 40px rgba(220, 38, 38, 0.12)' : C.shadowSm,
+                  padding: '32px 24px',
+                  boxShadow: C.shadowSm,
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
@@ -184,12 +180,10 @@ export default function PricingPage({ onNavigate, onOpenDemo }) {
                       transform: 'translateX(-50%)',
                       background: C.primary,
                       color: '#ffffff',
-                      padding: '4px 14px',
+                      padding: '4px 12px',
                       borderRadius: 14,
-                      fontSize: 11.5,
-                      fontWeight: 700,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.04em',
+                      fontSize: 12,
+                      fontWeight: 600,
                     }}
                   >
                     {p.badge}
@@ -197,10 +191,12 @@ export default function PricingPage({ onNavigate, onOpenDemo }) {
                 )}
 
                 <div>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: p.popular ? C.primary : C.textSecondary, textTransform: 'uppercase', marginBottom: 6 }}>
-                    {p.badge}
-                  </div>
-                  <h3 style={{ fontSize: 22, fontWeight: 800, margin: '0 0 10px', color: C.text }}>
+                  {!p.popular && (
+                    <div style={{ fontSize: 13, fontWeight: 600, color: C.textSecondary, marginBottom: 6 }}>
+                      {p.badge}
+                    </div>
+                  )}
+                  <h3 style={{ fontSize: 22, fontWeight: 600, margin: '0 0 8px', color: C.text }}>
                     {p.name}
                   </h3>
                   <p style={{ fontSize: 13, color: C.textSecondary, lineHeight: 1.5, margin: '0 0 20px', minHeight: 40 }}>
@@ -208,7 +204,7 @@ export default function PricingPage({ onNavigate, onOpenDemo }) {
                   </p>
 
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginBottom: 24, borderBottom: `1px solid ${C.border}`, paddingBottom: 20 }}>
-                    <span style={{ fontSize: 40, fontWeight: 800, color: C.text, fontFamily: MONO }}>
+                    <span style={{ fontSize: 40, fontWeight: 600, color: C.text, fontFamily: MONO }}>
                       ₹{price.toLocaleString('en-IN')}
                     </span>
                     <span style={{ fontSize: 14, color: C.textSecondary }}>/ month (INR)</span>
@@ -234,9 +230,8 @@ export default function PricingPage({ onNavigate, onOpenDemo }) {
                     background: p.popular ? C.primary : '#0F0F10',
                     color: '#ffffff',
                     fontSize: 14,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: 'pointer',
-                    boxShadow: p.popular ? '0 6px 18px rgba(220, 38, 38, 0.3)' : 'none',
                   }}
                 >
                   {p.cta}
@@ -248,14 +243,14 @@ export default function PricingPage({ onNavigate, onOpenDemo }) {
       </section>
 
       {/* Embedded ROI Calculator */}
-      <section style={{ maxWidth: 1100, margin: '0 auto 70px', padding: '0 24px' }}>
+      <section style={{ maxWidth: 1100, margin: '0 auto 64px', padding: '0 24px' }}>
         <PricingCalculator onSelectPlan={handleSelectPlan} />
       </section>
 
       {/* FAQ Accordion */}
       <section style={{ maxWidth: 840, margin: '0 auto', padding: '0 24px' }}>
-        <div style={{ textAlign: 'center', marginBottom: 36 }}>
-          <h2 style={{ fontSize: 28, fontWeight: 800, margin: '0 0 10px' }}>
+        <div style={{ textAlign: 'center', marginBottom: 32 }}>
+          <h2 style={{ fontSize: 28, fontWeight: 600, margin: '0 0 8px' }}>
             Frequently Asked Questions
           </h2>
           <p style={{ fontSize: 14, color: C.textSecondary, margin: 0 }}>

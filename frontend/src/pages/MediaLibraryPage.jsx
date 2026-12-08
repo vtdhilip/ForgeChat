@@ -135,8 +135,8 @@ export default function MediaLibraryPage() {
         <div>
           <h1 style={{ fontSize: 24, fontWeight: 700, margin: 0, letterSpacing: '-0.02em' }}>Media Library</h1>
           <p style={{ fontSize: 13, color: C.textSecondary, margin: '6px 0 0' }}>
-            Media belongs to the connected WhatsApp account. Meta media IDs expire after 28 days —
-            toggle <strong>Auto-resync</strong> to keep them fresh.
+            Media belongs to the connected WhatsApp account. Meta media IDs expire after 28 days.
+            Toggle <strong>Auto-resync</strong> to keep them fresh.
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>

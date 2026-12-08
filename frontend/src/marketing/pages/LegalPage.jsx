@@ -183,7 +183,7 @@ export default function LegalPage({ page = 'privacy-policy', onNavigate }) {
             <Icon size={14} /> {doc.badge}
           </div>
 
-          <h1 style={{ fontSize: 'clamp(28px, 4vw, 40px)', fontWeight: 800, letterSpacing: '-0.02em', margin: '0 0 8px' }}>
+          <h1 style={{ fontSize: 'clamp(28px, 4vw, 40px)', fontWeight: 600, letterSpacing: '-0.02em', margin: '0 0 8px' }}>
             {doc.title}
           </h1>
           <div style={{ fontSize: 13, color: C.textMuted, marginBottom: 24 }}>

@@ -59,7 +59,7 @@ export default function AiModelsTab() {
           <div>
             <h1 style={{ fontSize: 22, fontWeight: 700, color: C.text, margin: 0, letterSpacing: '-.02em' }}>AI Models</h1>
             <p style={{ fontSize: 12, color: C.textMuted, margin: '4px 0 0' }}>
-              Connect an Anthropic or OpenAI key once. AI Agents pick a connected provider — no per-agent keys.
+              Connect an Anthropic or OpenAI key once. AI Agents pick a connected provider without per-agent keys.
             </p>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
@@ -204,7 +204,7 @@ function AddModelForm({ onCancel, onCreated, onError }) {
           </button>
         </div>
         <div style={{ fontSize: 11, color: C.textMuted, marginTop: 6 }}>
-          Stored encrypted (AES-256-GCM). Paste with ⌘/Ctrl+V — it never leaves your server in plaintext.
+          Stored encrypted (AES-256-GCM). Paste with ⌘/Ctrl+V. It never leaves your server in plaintext.
         </div>
       </div>
 
@@ -236,7 +236,7 @@ function ModelRow({ model, onDelete }) {
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>
             {PROVIDER_LABELS[model.provider] || model.provider}
-            {model.label && <span style={{ color: C.textMuted, fontWeight: 500 }}> — {model.label}</span>}
+            {model.label && <span style={{ color: C.textMuted, fontWeight: 500 }}> ({model.label})</span>}
           </div>
           <div style={{ fontSize: 11, color: C.textMuted, fontFamily: MONO, marginTop: 3 }}>
             {model.apiKeyMasked || '••••••••'}

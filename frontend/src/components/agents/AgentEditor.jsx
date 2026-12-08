@@ -271,7 +271,7 @@ export default function AgentEditor({ agentId, waAccounts, user, navigate, onDon
               {form.name || 'Agent'}
             </div>
             <div style={{ fontSize: 12, color: form.isActive ? '#0F6E56' : C.textMuted, fontWeight: 600, marginTop: 2 }}>
-              {form.isActive ? '● Live — answering WhatsApp messages' : 'Inactive — not answering messages'}
+              {form.isActive ? '● Live: answering WhatsApp messages' : 'Inactive: not answering messages'}
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -324,7 +324,7 @@ export default function AgentEditor({ agentId, waAccounts, user, navigate, onDon
 
       <Section title="Identity">
         <FieldRow>
-          <Field label="Name *" info="Shown in the agents list. Just a label for you — the customer never sees it.">
+          <Field label="Name *" info="Shown in the agents list. Label for your team; the customer never sees it.">
             <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
               placeholder="e.g. Booking Assistant" style={inputStyle} />
           </Field>
@@ -387,7 +387,7 @@ export default function AgentEditor({ agentId, waAccounts, user, navigate, onDon
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', fontSize: 13, fontWeight: 600, color: C.text }}>
                     Transcribe voice notes
-                    <InfoDot text="When on, incoming WhatsApp voice notes are transcribed to text with OpenAI Whisper and handled like a typed message. Connect an OpenAI key in Integrations → AI Models first — it reuses that key." />
+                    <InfoDot text="When on, incoming WhatsApp voice notes are transcribed to text with OpenAI Whisper and handled like a typed message. Connect an OpenAI key in Integrations → AI Models first; it reuses that key." />
                   </div>
                   <div style={{ fontSize: 11, color: C.textMuted, marginTop: 2 }}>
                     Needs an OpenAI key connected in Integrations → AI Models.
@@ -418,7 +418,7 @@ export default function AgentEditor({ agentId, waAccounts, user, navigate, onDon
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', fontSize: 13, fontWeight: 600, color: C.text }}>
                     Update CRM (Contacts &amp; tags)
-                    <InfoDot text="When on, the agent can act on the chatting contact inside Synaptic Chat — save their name, add tags, and set custom fields — so enquiries land in your CRM, not just a sheet. The agent only ever touches the contact it's chatting with." />
+                    <InfoDot text="When on, the agent can update the chatting contact inside Synaptic Chat (save their name, add tags, and set custom fields) so enquiries land in your CRM, not just a sheet. The agent only touches the contact it's chatting with." />
                   </div>
                   <div style={{ fontSize: 11, color: C.textMuted, marginTop: 2 }}>
                     Lets the agent set the contact's name, tags &amp; custom fields.
@@ -495,7 +495,7 @@ export default function AgentEditor({ agentId, waAccounts, user, navigate, onDon
       </Section>
 
       {!isCreate && (
-        <Section title="Tools" subtitle="Connect tools the agent can call mid-conversation — e.g. Google Sheets to read or write rows. More tool types are on the way.">
+        <Section title="Tools" subtitle="Connect tools the agent can call mid-conversation, such as Google Sheets to read or write rows.">
           <AgentToolsList agentId={agentId} tools={tools} onChange={refresh} />
         </Section>
       )}
@@ -508,7 +508,7 @@ export default function AgentEditor({ agentId, waAccounts, user, navigate, onDon
       )}
 
       {advancedOpen && (<>
-      <Section title="Human handoff" subtitle="Let the agent hand a conversation to a real person — when the customer asks for one, says a keyword, or a team member takes over from the chat.">
+      <Section title="Human handoff" subtitle="Let the agent hand a conversation to a real person when the customer asks for one, says a keyword, or a team member takes over from the chat.">
         <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer' }}>
           <input type="checkbox" checked={form.handoffEnabled}
             onChange={e => setForm(f => ({ ...f, handoffEnabled: e.target.checked }))}
@@ -563,7 +563,7 @@ export default function AgentEditor({ agentId, waAccounts, user, navigate, onDon
           <div>
             <div style={{ display: 'flex', alignItems: 'center', fontSize: 13, fontWeight: 600, color: C.text }}>
               Summarise the conversation when it goes idle
-              <InfoDot text="After the chat has no new messages for the idle window, the agent generates a concise summary of the whole conversation and (if it has a Sheets upsert tool / CRM access) logs it — so a row reflects the full chat, not just the opening message." />
+              <InfoDot text="After the chat has no new messages for the idle window, the agent generates a concise summary of the whole conversation and (if it has a Sheets upsert tool / CRM access) logs it so the row reflects the full chat." />
             </div>
             <div style={{ fontSize: 11, color: C.textMuted, marginTop: 2 }}>
               Needs the agent to have a Sheets (upsert) tool and/or CRM access to write the summary.
@@ -718,7 +718,7 @@ function TriggerConfig({ form, setForm }) {
   return (
     <div>
       <FieldRow>
-        <Field label="When does it run?" info="Any message: replies to every inbound on its number. New conversations only: engages a contact ONLY on their first-ever message (a new lead), then keeps replying to that conversation — it never joins conversations that already existed. Keyword: engages only when a message matches a keyword, then keeps replying for the session.">
+        <Field label="When does it run?" info="Any message: replies to every inbound on its number. New conversations only: engages a contact ONLY on their first-ever message (a new lead), then keeps replying to that conversation without joining existing ones. Keyword: engages only when a message matches a keyword, then keeps replying for the session.">
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <Pill active={mode === 'any'} onClick={() => set({ triggerMode: 'any' })}>Any message</Pill>
             <Pill active={mode === 'new'} onClick={() => set({ triggerMode: 'new' })}>New conversations only</Pill>
@@ -733,7 +733,7 @@ function TriggerConfig({ form, setForm }) {
             The agent answers a contact only on their <strong>first message</strong> to this number, then continues that conversation for the session window below. Existing/ongoing chats are left untouched.
           </div>
           <FieldRow>
-            <Field label="Session window (minutes)" info="After the agent engages a new conversation, it keeps handling that contact's messages for this long since their last message — so it holds the back-and-forth.">
+            <Field label="Session window (minutes)" info="After the agent engages a new conversation, it keeps handling that contact's messages for this long since their last message.">
               <input
                 type="number" min={1} max={1440}
                 value={form.triggerSessionMinutes}
@@ -765,7 +765,7 @@ function TriggerConfig({ form, setForm }) {
             </Field>
           </FieldRow>
           <FieldRow>
-            <Field label="Session window (minutes)" info="After the keyword engages the agent, it keeps handling that contact's messages for this long since their last message — so it can hold a back-and-forth without re-typing the keyword.">
+            <Field label="Session window (minutes)" info="After the keyword engages the agent, it keeps handling that contact's messages for this long since their last message without re-typing the keyword.">
               <input
                 type="number" min={1} max={1440}
                 value={form.triggerSessionMinutes}

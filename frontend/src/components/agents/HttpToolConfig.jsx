@@ -142,7 +142,7 @@ export default function HttpToolConfig({ agentId, ensureAgentId, existingTool, o
         </div>
       </div>
 
-      <Field label="Static headers" hint="Sent on every call — use for auth tokens / API keys the AI shouldn't see or change.">
+      <Field label="Static headers" hint="Sent on every call. Use for auth tokens or API keys the AI shouldn't see or change.">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {headers.map((h, i) => (
             <div key={i} style={{ display: 'flex', gap: 6, alignItems: 'center' }}>

@@ -105,7 +105,7 @@ function ExecutionNode({ node, step, isSelected, onClick }) {
         boxShadow: isSelected ? '0 4px 16px rgba(0,0,0,.12)' : '0 1px 4px rgba(0,0,0,.05)',
         cursor: 'pointer',
         opacity: bgOpacity,
-        transition: 'all .15s',
+        transition: 'border-color .15s, box-shadow .15s, opacity .15s',
         zIndex: isSelected ? 10 : 1,
         fontFamily: FONT,
       }}

@@ -1,28 +1,28 @@
 import { useState, useEffect, useRef } from 'react';
-import { Bot, User, CheckCheck, Sparkles, Send, ShieldCheck, Zap } from 'lucide-react';
-import { C, FONT, MONO } from '../../constants.js';
+import { Bot, User, CheckCheck, Send, ShieldCheck } from 'lucide-react';
+import { C, FONT } from '../../constants.js';
 
 const SCENARIOS = {
   ai: [
     { from: 'customer', text: 'Hi! Do you have pricing for enterprise team plans?', time: '10:41 AM' },
-    { from: 'system', text: '🤖 Synaptic AI Agent "Atlas" activated · Querying Knowledge Base', time: '10:41 AM' },
+    { from: 'system', text: 'Synaptic AI Agent "Atlas" activated · Querying Knowledge Base', time: '10:41 AM' },
     {
       from: 'agent',
       type: 'ai',
-      text: 'Hello! 👋 Yes, our Enterprise plan includes unlimited team seats, BYOK custom AI models (GPT-4o & Claude 3.5), and dedicated phone lines. Would you like a breakdown or a live demo?',
+      text: 'Hello! Yes, our Enterprise plan includes unlimited team seats, BYOK custom AI models (GPT-4o & Claude 3.5), and dedicated phone lines. Would you like a breakdown or a live demo?',
       time: '10:41 AM',
     },
     { from: 'customer', text: 'Does it support automated order tracking and CRM sync?', time: '10:42 AM' },
     {
       from: 'agent',
       type: 'ai',
-      text: 'Absolutely! 🚀 Synaptic Chat integrates directly with Shopify, Razorpay, and Shiprocket for instant tracking, plus 2-way syncing with HubSpot and Google Sheets.',
+      text: 'Synaptic Chat integrates directly with Shopify, Razorpay, and Shiprocket for instant tracking, plus 2-way syncing with HubSpot and Google Sheets.',
       time: '10:42 AM',
     },
   ],
   human: [
     { from: 'customer', text: 'I need help with a custom API webhook for our billing system.', time: '11:15 AM' },
-    { from: 'system', text: '⚡ AI flagged complex integration · Assigned to Senior Engineer Naveen', time: '11:15 AM' },
+    { from: 'system', text: 'AI flagged complex integration · Assigned to Senior Engineer Naveen', time: '11:15 AM' },
     {
       from: 'agent',
       type: 'human',
@@ -94,8 +94,8 @@ export default function WhatsAppSimulator() {
           justifyContent: 'space-between',
         }}
       >
-        <span style={{ fontSize: 11, fontWeight: 700, color: C.textSecondary, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          Interactive Simulation
+        <span style={{ fontSize: 12, fontWeight: 600, color: C.textSecondary }}>
+          Interactive simulation
         </span>
         <div style={{ display: 'flex', gap: 6 }}>
           <button
@@ -175,9 +175,6 @@ export default function WhatsAppSimulator() {
             </div>
           </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, background: 'rgba(255,255,255,0.15)', padding: '4px 8px', borderRadius: 12 }}>
-          <Zap size={12} color="#FACC15" /> Active
-        </div>
       </div>
 
       {/* Chat Messages Area */}
@@ -203,8 +200,7 @@ export default function WhatsAppSimulator() {
                 key={i}
                 style={{
                   alignSelf: 'center',
-                  background: 'rgba(255, 255, 255, 0.85)',
-                  backdropFilter: 'blur(4px)',
+                  background: '#ffffff',
                   padding: '4px 10px',
                   borderRadius: 12,
                   fontSize: 10.5,

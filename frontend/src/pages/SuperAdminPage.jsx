@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import {
-  Shield, Building2, Users, MessageSquare, Phone, Package, Plus,
+  Shield, Building2, Users, MessageSquare, Package, Plus,
   Settings, CheckCircle2, XCircle, AlertCircle, RefreshCw, LogIn,
   Sliders, Lock, Unlock, Database, Cpu, Megaphone, KanbanSquare,
   Zap, FileText, Image, Search, ChevronRight, X
@@ -203,11 +203,11 @@ export default function SuperAdminPage({ user, onOrgSwitch }) {
               <Shield size={22} />
             </div>
             <div>
-              <h1 style={{ fontSize: 22, fontWeight: 700, margin: 0, color: C.textPrimary }}>
+              <h1 style={{ fontSize: 22, fontWeight: 600, margin: 0, color: C.textPrimary }}>
                 Universal Super Admin Panel
               </h1>
               <p style={{ margin: 0, fontSize: 13, color: C.textMuted }}>
-                Master control center for all multi-tenant client organizations, modules & quotas
+                Multi-tenant client organizations, modules, and quotas
               </p>
             </div>
           </div>
@@ -256,33 +256,27 @@ export default function SuperAdminPage({ user, onOrgSwitch }) {
       )}
 
       {/* Platform Overview Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16, marginBottom: 28 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16, marginBottom: 24 }}>
         {[
-          { label: 'Total Clients', value: stats?.total_orgs ?? orgs.length, icon: Building2, color: '#6366f1' },
-          { label: 'Active Clients', value: stats?.active_orgs ?? orgs.filter(o => o.isActive).length, icon: CheckCircle2, color: '#10b981' },
-          { label: 'Active WABAs', value: stats?.total_wa_accounts ?? '-', icon: Phone, color: '#0ea5e9' },
-          { label: 'Total Contacts', value: stats?.total_contacts ?? '-', icon: Users, color: '#f59e0b' },
-          { label: 'Messages Routed', value: stats?.total_messages ?? '-', icon: MessageSquare, color: '#ec4899' },
-          { label: 'Total Orders', value: stats?.total_orders ?? '-', icon: Package, color: '#8b5cf6' },
-        ].map((card, idx) => {
-          const Icon = card.icon;
-          return (
+          { label: 'Total Clients', value: stats?.total_orgs ?? orgs.length },
+          { label: 'Active Clients', value: stats?.active_orgs ?? orgs.filter(o => o.isActive).length },
+          { label: 'Active WABAs', value: stats?.total_wa_accounts ?? '-' },
+          { label: 'Total Contacts', value: stats?.total_contacts ?? '-' },
+          { label: 'Messages Routed', value: stats?.total_messages ?? '-' },
+          { label: 'Total Orders', value: stats?.total_orders ?? '-' },
+        ].map((card, idx) => (
             <div key={idx} style={{
               background: '#fff', borderRadius: 12, padding: '16px 20px',
               border: `1px solid ${C.border}`, boxShadow: '0 1px 3px rgba(0,0,0,0.03)'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+              <div style={{ marginBottom: 8 }}>
                 <span style={{ fontSize: 12, color: C.textMuted, fontWeight: 500 }}>{card.label}</span>
-                <div style={{ width: 28, height: 28, borderRadius: 6, background: `${card.color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: card.color }}>
-                  <Icon size={16} />
-                </div>
               </div>
-              <div style={{ fontSize: 24, fontWeight: 700, color: C.textPrimary }}>
+              <div style={{ fontSize: 24, fontWeight: 600, color: C.textPrimary }}>
                 {card.value}
               </div>
             </div>
-          );
-        })}
+        ))}
       </div>
 
       {/* Client Directory Header & Search */}
@@ -495,7 +489,7 @@ export default function SuperAdminPage({ user, onOrgSwitch }) {
                           padding: '10px 14px', borderRadius: 8, cursor: 'pointer',
                           border: `1px solid ${isEnabled ? '#22c55e' : C.border}`,
                           background: isEnabled ? '#f0fdf4' : '#f8fafc',
-                          transition: 'all .15s ease'
+                          transition: 'border-color .15s ease, background .15s ease'
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

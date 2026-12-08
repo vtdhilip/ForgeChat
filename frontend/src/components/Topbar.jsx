@@ -43,7 +43,7 @@ export default function Topbar({ user, onLogout, onNavigate }) {
       >
         <AlertTriangle size={14} />
         <span>
-          Access token expired for {unhealthyAccounts.map(a => a.displayName).join(', ')} — click to update in Settings → WhatsApp Accounts
+          Access token expired for {unhealthyAccounts.map(a => a.displayName).join(', ')}. Update in Settings → WhatsApp Accounts
         </span>
       </div>
     )}
@@ -88,7 +88,7 @@ export default function Topbar({ user, onLogout, onNavigate }) {
         <div style={{ lineHeight: 1.1 }}>
           <div style={{
             fontSize: 15,
-            fontWeight: 900,
+            fontWeight: 600,
             color: C.headerText,
             fontFamily: FONT,
             letterSpacing: '-0.01em',
@@ -123,7 +123,7 @@ export default function Topbar({ user, onLogout, onNavigate }) {
               width: 36,
               height: 36,
               borderRadius: 9,
-              background: 'linear-gradient(135deg, #534AB7, #7B72E0)',
+              background: C.purple,
               border: userOpen ? '2px solid #fff' : `1.5px solid ${C.headerBorder}`,
               cursor: 'pointer',
               display: 'flex',
