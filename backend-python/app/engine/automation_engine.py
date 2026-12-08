@@ -10,6 +10,7 @@ from app.core.events import bus
 from app.services.message_sender import (
     resolve_account,
     insert_pending_row,
+    dispatch_send_task,
 )
 from app.queue.send_queue import enqueue_or_dispatch_send
 from app.services.product_catalog import resolve_product_name
@@ -334,6 +335,7 @@ async def execute_message_node(conn, execution_id: int, node: Dict[str, Any], co
                 "languageCode": template.get("language", "en") if template else "en",
                 "components": components,
             },
+            dispatch_fn=dispatch_send_task,
         )
 
         output = {
@@ -361,6 +363,7 @@ async def execute_message_node(conn, execution_id: int, node: Dict[str, Any], co
             to=contact_number,
             local_message_id=local_id,
             payload={"body": resolved_body},
+            dispatch_fn=dispatch_send_task,
         )
 
         output = {

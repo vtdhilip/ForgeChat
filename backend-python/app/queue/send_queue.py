@@ -93,11 +93,13 @@ async def enqueue_or_dispatch_send(
     local_message_id: Optional[str] = None,
     payload: Optional[dict] = None,
     origin_ref: Optional[dict] = None,
+    dispatch_fn: Optional[Any] = None,
 ) -> Optional[str]:
     """Enqueue to Redis when SEND_QUEUE_ENABLED=true, else dispatch inline in background."""
+    runner = dispatch_fn or dispatch_send_task
     if not settings.SEND_QUEUE_ENABLED:
         asyncio.create_task(
-            dispatch_send_task(
+            runner(
                 kind=kind,
                 account=account,
                 to=to,
@@ -120,7 +122,7 @@ async def enqueue_or_dispatch_send(
     except RedisError as err:
         logger.error("[sendQueue] Redis enqueue failed, falling back to inline send: %s", err)
         asyncio.create_task(
-            dispatch_send_task(
+            runner(
                 kind=kind,
                 account=account,
                 to=to,
