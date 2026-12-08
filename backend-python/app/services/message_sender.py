@@ -119,13 +119,34 @@ async def seconds_since_last_incoming(account_phone_number_id: str, contact_numb
     )
     return int(val) if val is not None else None
 
+async def mark_origin_status(
+    origin_ref: Optional[dict],
+    status: str,
+    wamid: Optional[str] = None,
+    error_message: Optional[str] = None,
+):
+    if not origin_ref or origin_ref.get("kind") != "broadcast_log" or not origin_ref.get("id"):
+        return
+    if status == "sent":
+        await db.execute(
+            "UPDATE coexistence.broadcast_logs SET status = 'sent', wa_message_id = $1, error_message = NULL, sent_at = NOW() WHERE id = $2",
+            wamid, origin_ref["id"]
+        )
+    else:
+        await db.execute(
+            "UPDATE coexistence.broadcast_logs SET status = 'failed', error_message = $1 WHERE id = $2",
+            (error_message or "send failed")[:500], origin_ref["id"]
+        )
+
 async def dispatch_send_task(
     kind: str,
     account: Dict[str, Any],
     to: str,
     local_message_id: Optional[str] = None,
     payload: Optional[dict] = None,
-    origin_ref: Optional[dict] = None
+    origin_ref: Optional[dict] = None,
+    raise_on_error: bool = False,
+    mark_failed_on_error: bool = True,
 ):
     payload = payload or {}
     token = account["accessToken"]
@@ -186,20 +207,14 @@ async def dispatch_send_task(
             await mark_sent(local_message_id, wamid)
 
         await mark_account_health(account["id"], "healthy")
-
-        if origin_ref and origin_ref.get("kind") == "broadcast_log" and origin_ref.get("id"):
-            await db.execute(
-                "UPDATE coexistence.broadcast_logs SET status = 'sent', wa_message_id = $1, error_message = NULL, sent_at = NOW() WHERE id = $2",
-                wamid, origin_ref["id"]
-            )
+        await mark_origin_status(origin_ref, "sent", wamid=wamid)
     except Exception as err:
         print(f"[dispatch_send] Failed to send {kind} to {clean_to}: {err}")
         cls = classify_meta_error(err)
         await mark_account_health(account["id"], cls, str(err))
-        if local_message_id:
-            await mark_failed(local_message_id, str(err))
-        if origin_ref and origin_ref.get("kind") == "broadcast_log" and origin_ref.get("id"):
-            await db.execute(
-                "UPDATE coexistence.broadcast_logs SET status = 'failed', error_message = $1 WHERE id = $2",
-                str(err)[:500], origin_ref["id"]
-            )
+        if mark_failed_on_error:
+            if local_message_id:
+                await mark_failed(local_message_id, str(err))
+            await mark_origin_status(origin_ref, "failed", error_message=str(err))
+        if raise_on_error:
+            raise

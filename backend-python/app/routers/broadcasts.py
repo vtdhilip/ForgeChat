@@ -13,6 +13,7 @@ from app.services.message_sender import (
     insert_pending_row,
     dispatch_send_task
 )
+from app.queue.send_queue import enqueue_or_dispatch_send
 from app.services.template_components import build_template_components, resolve_template_text
 from app.routers.media_library import sync_media_to_account
 
@@ -486,7 +487,7 @@ async def _dispatch_broadcast_recipient(
                 "buttons": template.get("buttons") or [],
             },
         )
-        coro = dispatch_send_task(
+        send_kwargs = dict(
             kind="template",
             account=acc,
             to=clean_contact,
@@ -511,7 +512,7 @@ async def _dispatch_broadcast_recipient(
             message_body=body,
         )
         payload = {"body": body, "previewUrl": True} if msg_type == "link" else {"body": body}
-        coro = dispatch_send_task(
+        send_kwargs = dict(
             kind="text",
             account=acc,
             to=clean_contact,
@@ -531,7 +532,7 @@ async def _dispatch_broadcast_recipient(
             message_type=msg_type,
             message_body=caption or f"{msg_type} message",
         )
-        coro = dispatch_send_task(
+        send_kwargs = dict(
             kind="media",
             account=acc,
             to=clean_contact,
@@ -548,9 +549,9 @@ async def _dispatch_broadcast_recipient(
         raise ValueError(f"Unsupported broadcast message_type: {msg_type}")
 
     if await_send:
-        await coro
+        await dispatch_send_task(**send_kwargs)
     else:
-        asyncio.create_task(coro)
+        await enqueue_or_dispatch_send(**send_kwargs)
 
 
 @router.post("/{broadcast_id}/send")

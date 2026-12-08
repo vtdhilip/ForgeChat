@@ -17,6 +17,15 @@ class Settings(BaseSettings):
     # Database & Redis
     DATABASE_URL: str = os.getenv("DATABASE_URL", "postgresql://postgres:synapticchat@forgecrm-db:5432/postgres")
     REDIS_URL: str = os.getenv("REDIS_URL", "redis://redis:6379")
+
+    # Outbound Send Queue (Redis Streams)
+    SEND_QUEUE_ENABLED: bool = os.getenv("SEND_QUEUE_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+    SEND_QUEUE_STREAM: str = os.getenv("SEND_QUEUE_STREAM", "synapticchat:send_queue")
+    SEND_QUEUE_DLQ: str = os.getenv("SEND_QUEUE_DLQ", "synapticchat:send_dlq")
+    SEND_QUEUE_GROUP: str = os.getenv("SEND_QUEUE_GROUP", "send-workers")
+    SEND_QUEUE_MAX_ATTEMPTS: int = int(os.getenv("SEND_QUEUE_MAX_ATTEMPTS", "4"))
+    SEND_QUEUE_RECLAIM_IDLE_MS: int = int(os.getenv("SEND_QUEUE_RECLAIM_IDLE_MS", "60000"))
+    SEND_RATE_MAX: int = int(os.getenv("SEND_RATE_MAX", "60"))
     
     # Storage & Persistence
     DATA_DIR: str = os.getenv("SYNAPTICCHAT_DATA_DIR") or os.getenv("FORGECHAT_DATA_DIR") or "/app/data"

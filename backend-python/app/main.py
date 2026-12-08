@@ -6,6 +6,7 @@ import uvicorn
 
 from app.core.config import settings
 from app.core.database import db
+from app.queue.send_queue import close_redis_client
 from app.routers import (
     health,
     auth,
@@ -43,6 +44,7 @@ async def lifespan(app: FastAPI):
         print(f"[MCP] Warning: ensure_mcp_tables failed: {e}")
     yield
     print("[Synaptic Chat] Shutting down Python FastAPI backend...")
+    await close_redis_client()
     await db.disconnect()
 
 app = FastAPI(

@@ -12,8 +12,8 @@ from app.services.google_sheets import execute_op as execute_sheets_op
 from app.services.message_sender import (
     resolve_account,
     insert_pending_row,
-    dispatch_send_task,
 )
+from app.queue.send_queue import enqueue_or_dispatch_send
 
 logger = logging.getLogger(__name__)
 
@@ -233,14 +233,12 @@ async def run_agent(agent_id: int, contact_number: str, inbound_message_id: Opti
                     message_type="text",
                     message_body=reply_text.strip(),
                 )
-                asyncio.create_task(
-                    dispatch_send_task(
-                        kind="text",
-                        account=account,
-                        to=contact_number,
-                        local_message_id=local_id,
-                        payload={"body": reply_text.strip()},
-                    )
+                await enqueue_or_dispatch_send(
+                    kind="text",
+                    account=account,
+                    to=contact_number,
+                    local_message_id=local_id,
+                    payload={"body": reply_text.strip()},
                 )
 
         async with get_db() as conn:

@@ -25,8 +25,8 @@ from app.services.message_sender import (
     resolve_account,
     insert_pending_row,
     seconds_since_last_incoming,
-    dispatch_send_task
 )
+from app.queue.send_queue import enqueue_or_dispatch_send
 
 router = APIRouter(prefix="/api", tags=["Messages & Contacts"])
 
@@ -844,12 +844,12 @@ async def react_message(payload: ReactMessageRequest, tenant_ctx: dict = Depends
             msg_id, clean_wa, clean_to
         )
 
-    asyncio.create_task(dispatch_send_task(
+    await enqueue_or_dispatch_send(
         kind="reaction",
         account=acc,
         to=clean_to,
         payload={"messageId": msg_id, "emoji": emoji}
-    ))
+    )
 
     return {"ok": True, "messageId": msg_id, "emoji": emoji, "direction": "outgoing"}
 
@@ -904,13 +904,13 @@ async def send_message(payload: SendMessageRequest, tenant_ctx: dict = Depends(g
     )
 
     has_link = bool(re.search(r"https?://\S+", text, re.IGNORECASE))
-    asyncio.create_task(dispatch_send_task(
+    await enqueue_or_dispatch_send(
         kind="text",
         account=acc,
         to=to_num,
         local_message_id=local_id,
         payload={"body": text, "previewUrl": has_link, "contextMessageId": ctx_id}
-    ))
+    )
 
     return {"ok": True, "messageId": local_id, "status": "sending"}
 
@@ -986,7 +986,7 @@ async def send_media_msg(
         abs_path, size, file.filename, local_id
     )
 
-    asyncio.create_task(dispatch_send_task(
+    await enqueue_or_dispatch_send(
         kind="media",
         account=acc,
         to=toNumber,
@@ -998,6 +998,6 @@ async def send_media_msg(
             "filename": file.filename if kind == "document" else None,
             "contextMessageId": ctx_id
         }
-    ))
+    )
 
     return {"ok": True, "messageId": local_id, "status": "sending", "mediaId": media_id}

@@ -10,8 +10,8 @@ from app.core.events import bus
 from app.services.message_sender import (
     resolve_account,
     insert_pending_row,
-    dispatch_send_task,
 )
+from app.queue.send_queue import enqueue_or_dispatch_send
 from app.services.product_catalog import resolve_product_name
 
 logger = logging.getLogger(__name__)
@@ -324,18 +324,16 @@ async def execute_message_node(conn, execution_id: int, node: Dict[str, Any], co
             } if template else None,
         )
 
-        asyncio.create_task(
-            dispatch_send_task(
-                kind="template",
-                account=account,
-                to=contact_number,
-                local_message_id=local_id,
-                payload={
-                    "name": template.get("name") if template else "",
-                    "languageCode": template.get("language", "en") if template else "en",
-                    "components": components,
-                },
-            )
+        await enqueue_or_dispatch_send(
+            kind="template",
+            account=account,
+            to=contact_number,
+            local_message_id=local_id,
+            payload={
+                "name": template.get("name") if template else "",
+                "languageCode": template.get("language", "en") if template else "en",
+                "components": components,
+            },
         )
 
         output = {
@@ -357,14 +355,12 @@ async def execute_message_node(conn, execution_id: int, node: Dict[str, Any], co
             message_body=resolved_body,
         )
 
-        asyncio.create_task(
-            dispatch_send_task(
-                kind="text",
-                account=account,
-                to=contact_number,
-                local_message_id=local_id,
-                payload={"body": resolved_body},
-            )
+        await enqueue_or_dispatch_send(
+            kind="text",
+            account=account,
+            to=contact_number,
+            local_message_id=local_id,
+            payload={"body": resolved_body},
         )
 
         output = {

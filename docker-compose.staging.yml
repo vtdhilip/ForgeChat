@@ -85,7 +85,37 @@ services:
     deploy:
       resources:
         limits:
-          memory: 320M
+          memory: 256M
+
+  staging-worker:
+    container_name: synapticchat-staging-worker
+    build:
+      context: ./backend-python
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - ${STAGING_ENV_FILE:-.env.staging}
+    environment:
+      SYNAPTICCHAT_DATA_DIR: /app/data
+      FORGECHAT_DATA_DIR: /app/data
+      MEDIA_DIR: /app/media
+      UPLOADS_DIR: /app/uploads
+    command: ["python", "-m", "app.worker"]
+    volumes:
+      - staging_secrets:/app/data
+      - staging_media:/app/media
+      - staging_uploads:/app/uploads
+    networks:
+      - staging
+    depends_on:
+      staging-db:
+        condition: service_healthy
+      staging-redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 256M
 
   staging-frontend:
     container_name: synapticchat-staging-frontend
