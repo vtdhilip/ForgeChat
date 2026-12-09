@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, patch
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from app.routers.broadcasts import _parse_json, router, test_broadcast, BroadcastTestRequest
+from app.routers.broadcasts import _parse_json, router, test_broadcast as broadcast_test_handler, BroadcastTestRequest
 from app.services.message_sender import dispatch_send_task
 
 
@@ -68,7 +68,7 @@ class TestDispatchSendBroadcastLogColumn(unittest.IsolatedAsyncioTestCase):
              patch("app.routers.broadcasts.insert_pending_row", new=AsyncMock(return_value="local-2")), \
              patch("app.routers.broadcasts.dispatch_send_task", mock_dispatch), \
              patch("app.routers.broadcasts.get_broadcast_with_logs", new=AsyncMock(return_value={"id": 2, "logs": [{"id": 99, "action": "TEST"}], "statusRollup": {}})):
-            res = await test_broadcast(
+            res = await broadcast_test_handler(
                 2,
                 BroadcastTestRequest(test_number="918072840065"),
                 tenant_ctx={"org_id": "381bc6a0-f5d2-4e30-b341-6a361a627a99"},
