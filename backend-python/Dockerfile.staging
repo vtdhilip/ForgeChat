@@ -1,0 +1,25 @@
+FROM python:3.11-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Build context is the repo root so SQL migrations are baked into the
+# immutable commit-SHA image alongside the Python application.
+COPY backend-python/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY backend-python/app/ ./app/
+COPY backend-python/scripts/ ./scripts/
+COPY db/migrations/ ./db/migrations/
+
+ENV PORT=3011
+ENV PYTHONUNBUFFERED=1
+ENV MIGRATIONS_DIR=/app/db/migrations
+
+EXPOSE 3011
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "3011"]

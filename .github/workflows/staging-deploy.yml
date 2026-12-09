@@ -1,0 +1,234 @@
+# Staging Automatic Deployment Flow
+#
+# Local commit -> Test (lint, tests, secret scan) -> Build to GHCR (commit SHA)
+# -> Staging deploy (automatic, same SHA via VPS deploy.sh) -> Smoke tests (health, login, webhook)
+# On failure, VPS deploy.sh automatically restores the last healthy commit SHA.
+
+name: Staging Deploy
+
+on:
+  push:
+    branches:
+      - main
+      - feat/fastapi-backend
+  workflow_dispatch:
+    inputs:
+      skip_smoke:
+        description: "Skip external smoke tests (verify local VPS health only)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: staging-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test-python:
+    name: Test — Python Backend & Smoke Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: backend-python/requirements.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend-python/requirements.txt pytest pytest-asyncio ruff
+      - name: Lint & compile check
+        run: |
+          python -m compileall -q backend-python/app backend-python/scripts scripts/staging/smoke_test.py
+          ruff check backend-python/app backend-python/scripts scripts/staging/smoke_test.py --select E9,F63,F7,F82
+      - name: Run Python unit tests
+        env:
+          SYNAPTICCHAT_DATA_DIR: ${{ runner.temp }}/synapticchat-data
+          PYTHONPATH: backend-python
+        run: |
+          pytest -q backend-python/tests --ignore=backend-python/tests/test_cross_tenancy_isolation.py
+          pytest -q tests/staging/test_smoke_test.py
+
+  test-frontend:
+    name: Test — Frontend Unit Tests & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install
+        working-directory: frontend
+        run: npm ci
+      - name: Unit tests
+        working-directory: frontend
+        run: npm run test:unit
+      - name: Build
+        working-directory: frontend
+        run: npm run build
+
+  test-migrations:
+    name: Test — SQL Migrations (Postgres 15)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - name: Apply every migration in order against fresh DB
+        env:
+          PGPASSWORD: ci
+        run: |
+          psql -h localhost -U postgres -d ci -c "CREATE SCHEMA IF NOT EXISTS coexistence;"
+          for f in $(ls db/migrations/*.sql | sort); do
+            echo "→ Applying $f"
+            psql -h localhost -U postgres -d ci -v ON_ERROR_STOP=1 -f "$f" \
+              || { echo "::error file=$f::Migration failed"; exit 1; }
+          done
+
+  test-scripts-and-secrets:
+    name: Test — Deploy Scripts & Secret Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          fetch-depth: 0
+      - name: Shell syntax & deploy.sh unit tests
+        run: |
+          bash -n scripts/staging/deploy.sh scripts/staging/setup_vps.sh scripts/deploy_staging.sh .githooks/pre-commit
+          bash tests/staging/test_deploy_sh.sh
+      - name: High-confidence tracked secret pattern check
+        run: |
+          if git ls-files | xargs grep -EHn 'EAA[A-Za-z0-9_-]{60,}|ghp_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}' 2>/dev/null; then
+            echo "::error::High-confidence secret pattern detected in tracked files"
+            exit 1
+          fi
+      - name: Gitleaks history scan
+        env:
+          GITLEAKS_VERSION: "8.18.4"
+        run: |
+          TARBALL="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${TARBALL}" -o "${TARBALL}"
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_checksums.txt" -o checksums.txt
+          grep "${TARBALL}" checksums.txt | sha256sum -c -
+          tar -xzf "${TARBALL}" gitleaks
+          ./gitleaks detect --source . --redact --verbose --exit-code 1
+
+  build:
+    name: Build to GHCR (${{ matrix.name }})
+    needs: [test-python, test-frontend, test-migrations, test-scripts-and-secrets]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: staging-backend
+            context: .
+            dockerfile: ./backend-python/Dockerfile.staging
+            build_args: ""
+          - name: staging-frontend
+            context: ./frontend
+            dockerfile: ./frontend/Dockerfile
+            build_args: "NGINX_CONF=nginx.staging.conf"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: docker/login-action@650006c6eb7dba73a995cc03b0b2d7f5ca915bee # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Compute lowercase GHCR image tags
+        id: meta
+        run: |
+          REPO_LOWER="$(printf '%s' '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')"
+          IMAGE="ghcr.io/${REPO_LOWER}-${{ matrix.name }}"
+          echo "sha_tag=${IMAGE}:${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          echo "latest_tag=${IMAGE}:staging-latest" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@f9f3042f7e2789586610d6e8b85c8f03e5195baf # v7
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          build-args: ${{ matrix.build_args }}
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.sha_tag }}
+            ${{ steps.meta.outputs.latest_tag }}
+
+  deploy-staging:
+    name: Staging Deploy (SHA ${{ github.sha }})
+    needs: [build]
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://${{ vars.STAGING_DOMAIN || 'staging.synapticinfo.com' }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - name: Deploy SHA image via VPS deploy.sh
+        env:
+          VPS_HOST: ${{ vars.STAGING_VPS_HOST || '50.6.44.53' }}
+          VPS_USER: ${{ vars.STAGING_VPS_USER || 'root' }}
+          VPS_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          VPS_HOST_KEY: ${{ vars.STAGING_VPS_HOST_KEY }}
+          SKIP_SMOKE: ${{ inputs.skip_smoke }}
+        run: |
+          if [ "$SKIP_SMOKE" = "true" ]; then
+            bash .github/scripts/run_vps_deploy.sh "deploy ${{ github.sha }}"
+          else
+            bash .github/scripts/run_vps_deploy.sh "deploy ${{ github.sha }} --defer-promote"
+          fi
+
+  smoke-tests:
+    name: Smoke Tests (Health, Login, Webhook)
+    needs: [deploy-staging]
+    if: ${{ !inputs.skip_smoke }}
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://${{ vars.STAGING_DOMAIN || 'staging.synapticinfo.com' }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run staging smoke tests
+        env:
+          STAGING_BASE_URL: https://${{ vars.STAGING_DOMAIN || 'staging.synapticinfo.com' }}
+          STAGING_SMOKE_EMAIL: ${{ secrets.STAGING_SMOKE_EMAIL }}
+          STAGING_SMOKE_PASSWORD: ${{ secrets.STAGING_SMOKE_PASSWORD }}
+          STAGING_WEBHOOK_VERIFY_TOKEN: ${{ secrets.STAGING_WEBHOOK_VERIFY_TOKEN }}
+          STAGING_META_APP_SECRET: ${{ secrets.STAGING_META_APP_SECRET }}
+        run: python3 scripts/staging/smoke_test.py
+
+      - name: Promote SHA as healthy on VPS
+        if: success()
+        env:
+          VPS_HOST: ${{ vars.STAGING_VPS_HOST || '50.6.44.53' }}
+          VPS_USER: ${{ vars.STAGING_VPS_USER || 'root' }}
+          VPS_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          VPS_HOST_KEY: ${{ vars.STAGING_VPS_HOST_KEY }}
+        run: bash .github/scripts/run_vps_deploy.sh "confirm ${{ github.sha }}"
+
+      - name: Auto-rollback to last healthy SHA on smoke failure
+        if: failure()
+        env:
+          VPS_HOST: ${{ vars.STAGING_VPS_HOST || '50.6.44.53' }}
+          VPS_USER: ${{ vars.STAGING_VPS_USER || 'root' }}
+          VPS_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          VPS_HOST_KEY: ${{ vars.STAGING_VPS_HOST_KEY }}
+        run: bash .github/scripts/run_vps_deploy.sh "rollback"

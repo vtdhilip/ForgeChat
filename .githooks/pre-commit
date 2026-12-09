@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Synaptic Chat — Local pre-commit hook (enable with: git config core.hooksPath .githooks)
+# Runs fast lint, secret pattern scan, and unit checks on staged changes.
+
+STAGED_FILES="$(git diff --cached --name-only --diff-filter=ACM)"
+[ -z "$STAGED_FILES" ] && exit 0
+
+echo "[pre-commit] Scanning staged files for accidental secrets..."
+SECRET_REGEX='EAA[A-Za-z0-9_-]{60,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----'
+while IFS= read -r f; do
+  [ -f "$f" ] || continue
+  if git show ":$f" | grep -EHn "$SECRET_REGEX" >/dev/null 2>&1; then
+    echo "ERROR: Potential secret detected in staged file: $f" >&2
+    exit 1
+  fi
+done <<< "$STAGED_FILES"
+
+if echo "$STAGED_FILES" | grep -qE '^backend-python/.*\.py$'; then
+  PY_BIN="python3"
+  [ -x ".venv/bin/python" ] && PY_BIN=".venv/bin/python"
+  echo "[pre-commit] Syntax-checking backend-python..."
+  "$PY_BIN" -m compileall -q backend-python/app backend-python/scripts
+fi
+
+if echo "$STAGED_FILES" | grep -qE '^frontend/'; then
+  echo "[pre-commit] Running frontend unit tests..."
+  (cd frontend && npm run test:unit)
+fi
+
+if echo "$STAGED_FILES" | grep -qE '^backend/'; then
+  echo "[pre-commit] Running Node backend unit tests..."
+  (cd backend && npm test)
+fi
+
+if echo "$STAGED_FILES" | grep -qE '(\.sh$|\.githooks/pre-commit$)'; then
+  echo "[pre-commit] Checking shell script syntax..."
+  for shf in scripts/staging/*.sh scripts/deploy_staging.sh .github/scripts/*.sh tests/staging/*.sh .githooks/pre-commit; do
+    [ -f "$shf" ] && bash -n "$shf"
+  done
+fi
+
+echo "[pre-commit] All local checks passed."

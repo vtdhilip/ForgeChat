@@ -10,11 +10,23 @@
 
 name: synapticchat-staging
 
+x-logging: &default_logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 x-backend-base: &backend_base
+  image: ${STAGING_BACKEND_IMAGE:-ghcr.io/vtdhilip/forgechat-staging-backend}:${STAGING_IMAGE_TAG:-staging-latest}
   build:
-    context: ./backend-python
-    dockerfile: Dockerfile
+    context: .
+    dockerfile: backend-python/Dockerfile.staging
   restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  logging: *default_logging
   env_file:
     - ${STAGING_ENV_FILE:-.env.staging}
   environment:
@@ -104,10 +116,16 @@ services:
 
   staging-migrate:
     container_name: synapticchat-staging-migrate
+    image: ${STAGING_BACKEND_IMAGE:-ghcr.io/vtdhilip/forgechat-staging-backend}:${STAGING_IMAGE_TAG:-staging-latest}
     build:
-      context: ./backend-python
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: backend-python/Dockerfile.staging
     restart: "no"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging: *default_logging
     env_file:
       - ${STAGING_ENV_FILE:-.env.staging}
     environment:
@@ -116,7 +134,6 @@ services:
       FORGECHAT_DATA_DIR: /app/data
     command: ["python", "-m", "app.migrate"]
     volumes:
-      - ./db/migrations:/app/db/migrations:ro
       - staging_secrets:/app/data
     networks:
       - staging
@@ -136,6 +153,12 @@ services:
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "3011"]
     expose:
       - "3011"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3011/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
     deploy:
       resources:
         limits:
@@ -149,6 +172,12 @@ services:
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "3011"]
     expose:
       - "3011"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3011/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
     deploy:
       resources:
         limits:
@@ -179,19 +208,31 @@ services:
 
   staging-frontend:
     container_name: synapticchat-staging-frontend
+    image: ${STAGING_FRONTEND_IMAGE:-ghcr.io/vtdhilip/forgechat-staging-frontend}:${STAGING_IMAGE_TAG:-staging-latest}
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        NGINX_CONF: nginx.staging.conf
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    logging: *default_logging
     ports:
       - "127.0.0.1:${STAGING_HTTP_PORT:-8081}:80"
-    volumes:
-      - ./frontend/nginx.staging.conf:/etc/nginx/conf.d/default.conf:ro
     networks:
       - staging
     depends_on:
-      - staging-backend-1
-      - staging-backend-2
+      staging-backend-1:
+        condition: service_healthy
+      staging-backend-2:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
     deploy:
       resources:
         limits:
