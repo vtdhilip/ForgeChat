@@ -349,7 +349,7 @@ async def get_dashboard(
         "scope": "admin" if admin else "bda",
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "kpis": kpis,
-        "funnel": {"categories": [dict(c) for c in allCats] if 'allCats' in locals() else [dict(c) for c in all_cats], "stages": [], "total": 0},
+        "funnel": {"categories": [dict(c) for c in all_cats], "stages": [], "total": 0},
         "tagDistribution": [],
         "automations": automations,
         "broadcasts": broadcasts,
